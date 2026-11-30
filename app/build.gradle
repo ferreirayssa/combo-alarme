@@ -1,0 +1,52 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.combo.alarme'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.combo.alarme'
+        minSdk 26
+        targetSdk 34
+        // O GitHub aumenta o número da versão a cada compilação, assim o APK novo instala por cima do antigo
+        versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger())
+        versionName "1.0.${System.getenv('GITHUB_RUN_NUMBER') ?: '0'}"
+    }
+
+    // A chave de assinatura NÃO fica no repositório: o GitHub Actions cria o arquivo
+    // a partir dos Secrets KEYSTORE_BASE64 e KEYSTORE_PASSWORD antes de compilar.
+    // Sem os Secrets (ex.: em um fork), o APK sai assinado com a chave de debug.
+    def ksFile = file('combo.keystore')
+    def ksPass = System.getenv('KEYSTORE_PASSWORD')
+    def hasKey = ksFile.exists() && ksPass
+
+    signingConfigs {
+        release {
+            if (hasKey) {
+                storeFile ksFile
+                storePassword ksPass
+                keyAlias 'combo'
+                keyPassword ksPass
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig hasKey ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+}
