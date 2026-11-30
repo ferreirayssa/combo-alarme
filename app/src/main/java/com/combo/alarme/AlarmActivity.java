@@ -60,7 +60,8 @@ public class AlarmActivity extends Activity {
     private TextView text(float sp, boolean bold, float alpha) {
         TextView t = new TextView(this);
         t.setTextColor(Color.WHITE);
-        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
+        // Textos grandes em dp (não crescem com a fonte do sistema e não estouram a tela)
+        t.setTextSize(sp >= 30 ? TypedValue.COMPLEX_UNIT_DIP : TypedValue.COMPLEX_UNIT_SP, sp);
         t.setGravity(Gravity.CENTER);
         t.setAlpha(alpha);
         if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
@@ -80,9 +81,14 @@ public class AlarmActivity extends Activity {
         root.setPadding(dp(24), dp(64), dp(24), dp(40));
 
         tLabel = text(18, false, 0.95f);
-        tTime = text(84, true, 1f);
+        int wDp = (int) (getResources().getDisplayMetrics().widthPixels / getResources().getDisplayMetrics().density);
+        int hDp = (int) (getResources().getDisplayMetrics().heightPixels / getResources().getDisplayMetrics().density);
+        boolean small = wDp < 360 || hDp < 640;
+        if (small) root.setPadding(dp(18), dp(36), dp(18), dp(24));
+        tTime = text(Math.min(96, wDp * 0.22f), true, 1f);
         tDate = text(17, false, 0.85f);
-        tGreet = text(36, true, 1f);
+        tGreet = text(Math.min(40, wDp * 0.095f), true, 1f);
+        tGreet.setMaxLines(2);
         tGreet.setShadowLayer(dp(10), 0, dp(2), 0x40000000);
         tName = text(22, false, 0.95f);
         tName.setPadding(0, dp(8), 0, 0);
@@ -103,7 +109,8 @@ public class AlarmActivity extends Activity {
         circle.setColor(0x22FFFFFF);
         circle.setStroke(dp(2), 0xAAFFFFFF);
         x.setBackground(circle);
-        LinearLayout.LayoutParams xl = new LinearLayout.LayoutParams(dp(96), dp(96));
+        int xs = small ? 76 : 96;
+        LinearLayout.LayoutParams xl = new LinearLayout.LayoutParams(dp(xs), dp(xs));
         x.setLayoutParams(xl);
         final float[] start = new float[2];
         x.setOnTouchListener((v, e) -> {

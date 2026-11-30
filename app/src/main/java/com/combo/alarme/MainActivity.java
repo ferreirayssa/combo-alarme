@@ -46,6 +46,8 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setAllowFileAccess(true);
+        // Mantém o layout igual mesmo com "tamanho da fonte" grande nas configurações do Android
+        s.setTextZoom(100);
         wv.addJavascriptInterface(new Bridge(), "Android");
         wv.setWebViewClient(new WebViewClient());
         wv.setWebChromeClient(new WebChromeClient() {
