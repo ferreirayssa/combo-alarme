@@ -390,7 +390,10 @@ const TONES={
   jojo:{n:'Jojo Todynho',g:'meme',file:'sons/jojo_toddyn.mp3'}
 };
 const toneName=s=>s.tone==='custom'?(S.customSound?S.customSound.name:'Som do celular'):String(s.tone).startsWith('sys:')?(s.name||'Som do celular'):(TONES[s.tone]||TONES.classico).n;
-function playFile(src,preview){audioEl=new Audio(src);audioEl.loop=true;audioEl.volume=preview?1:.3;audioEl.play().catch(()=>{});
+function playFile(src,preview){const el=new Audio(src);audioEl=el;el.loop=true;el.volume=preview?1:.3;
+  // avisa em vez de ficar mudo: arquivo não encontrado (404) ou navegador bloqueou o som
+  el.onerror=()=>{if(audioEl===el)toast('Este navegador não conseguiu tocar este som. No app do celular ele toca normalmente.',4500)};
+  el.play().catch(e=>{if(audioEl===el&&e&&e.name==='NotAllowedError')toast('O navegador bloqueou o som. Toque de novo no nome do som.',4000)});
   if(!preview)volT=setInterval(()=>{if(audioEl&&audioEl.volume<1)audioEl.volume=Math.min(1,audioEl.volume+.05)},1500)}
 function startSound(snd,preview){
   stopSound();if(!snd||!snd.on)return;
