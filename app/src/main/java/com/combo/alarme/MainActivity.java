@@ -8,6 +8,10 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.database.Cursor;
+import android.media.AudioAttributes;
+import android.media.Ringtone;
+import android.media.RingtoneManager;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
@@ -23,6 +27,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.File;
@@ -112,6 +117,18 @@ public class MainActivity extends Activity {
         return new ComponentName(getPackageName(), "com.combo.alarme.Logo" + Character.toUpperCase(k.charAt(0)) + k.substring(1));
     }
 
+    private Ringtone preview;
+
+    private void stopPreview() {
+        if (preview != null) { try { preview.stop(); } catch (Exception ignored) { } preview = null; }
+    }
+
+    @Override
+    protected void onPause() {
+        stopPreview();
+        super.onPause();
+    }
+
     private void notifyWeb() {
         if (wv != null) wv.evaluateJavascript("window.onNativeResume&&onNativeResume()", null);
     }
@@ -174,6 +191,48 @@ public class MainActivity extends Activity {
                 if (pm.getComponentEnabledSetting(logoComp(k)) == PackageManager.COMPONENT_ENABLED_STATE_ENABLED) return k;
             }
             return "original";
+        }
+
+        /** Lista os toques de alarme que vêm no celular: [{t: título, u: endereço}] */
+        @JavascriptInterface
+        public String systemSounds() {
+            JSONArray out = new JSONArray();
+            for (int type : new int[]{RingtoneManager.TYPE_ALARM, RingtoneManager.TYPE_RINGTONE}) {
+                if (out.length() > 0) break; // só usa os toques de chamada se não houver de alarme
+                try {
+                    RingtoneManager rm = new RingtoneManager((Context) MainActivity.this);
+                    rm.setType(type);
+                    Cursor c = rm.getCursor();
+                    java.util.HashSet<String> seen = new java.util.HashSet<>();
+                    while (c.moveToNext()) {
+                        String t = c.getString(RingtoneManager.TITLE_COLUMN_INDEX);
+                        Uri u = rm.getRingtoneUri(c.getPosition());
+                        if (t == null || u == null || !seen.add(t)) continue;
+                        out.put(new JSONObject().put("t", t).put("u", u.toString()));
+                    }
+                    c.close();
+                } catch (Exception ignored) { }
+            }
+            return out.toString();
+        }
+
+        @JavascriptInterface
+        public void previewSystem(String uri) {
+            runOnUiThread(() -> {
+                stopPreview();
+                try {
+                    preview = RingtoneManager.getRingtone(MainActivity.this, Uri.parse(uri));
+                    preview.setAudioAttributes(new AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_ALARM)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
+                    preview.play();
+                } catch (Exception ignored) { }
+            });
+        }
+
+        @JavascriptInterface
+        public void stopSoundPreview() {
+            runOnUiThread(MainActivity.this::stopPreview);
         }
 
         @JavascriptInterface

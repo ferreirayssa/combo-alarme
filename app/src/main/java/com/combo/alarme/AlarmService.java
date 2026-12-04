@@ -8,6 +8,7 @@ import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
+import android.content.res.AssetFileDescriptor;
 import android.graphics.drawable.Icon;
 import android.media.AudioAttributes;
 import android.media.AudioManager;
@@ -182,7 +183,20 @@ public class AlarmService extends Service {
             case "marimba": return R.raw.marimba;
             case "digital": return R.raw.digital;
             case "antigo": return R.raw.antigo;
+            case "bipe": return R.raw.bipe;
+            case "alerta": return R.raw.alerta;
+            case "campainha": return R.raw.campainha;
             default: return R.raw.classico;
+        }
+    }
+
+    /** Sons de meme: ficam em assets/www/sons para a tela também conseguir tocar a prévia. */
+    static String asset(String tone) {
+        switch (tone) {
+            case "fnaf": return "fnaf.mp3";
+            case "jojo": return "jojo_toddyn.mp3";
+            case "sirene": return "sirene.mp3";
+            default: return null;
         }
     }
 
@@ -229,6 +243,13 @@ public class AlarmService extends Service {
             File f = new File(getFilesDir(), "custom_sound");
             if ("custom".equals(tone) && f.exists()) {
                 mp.setDataSource(f.getPath());
+            } else if (tone.startsWith("sys:")) {
+                // Toque de alarme do próprio celular (o mesmo que o app Relógio oferece)
+                mp.setDataSource(this, Uri.parse(tone.substring(4)));
+            } else if (asset(tone) != null) {
+                try (AssetFileDescriptor fd = getAssets().openFd("www/sons/" + asset(tone))) {
+                    mp.setDataSource(fd.getFileDescriptor(), fd.getStartOffset(), fd.getLength());
+                }
             } else {
                 mp.setDataSource(this, Uri.parse("android.resource://" + getPackageName() + "/" + rawId(tone)));
             }
