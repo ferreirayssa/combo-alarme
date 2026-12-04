@@ -151,6 +151,11 @@ public class MainActivity extends Activity {
         super.onPause();
     }
 
+    /** Executa um código na tela (usado pelo Updater para mandar o andamento). */
+    void js(String code) {
+        if (wv != null) wv.evaluateJavascript(code, null);
+    }
+
     private void notifyWeb() {
         if (wv != null) wv.evaluateJavascript("window.onNativeResume&&onNativeResume()", null);
     }
@@ -236,6 +241,21 @@ public class MainActivity extends Activity {
                 } catch (Exception ignored) { }
             }
             return out.toString();
+        }
+
+        @JavascriptInterface
+        public String appVersion() {
+            return Updater.currentName(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void checkUpdate() {
+            Updater.check(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void installUpdate(String url) {
+            runOnUiThread(() -> Updater.install(MainActivity.this, url));
         }
 
         @JavascriptInterface

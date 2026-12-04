@@ -222,6 +222,18 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .lgo.on .ic{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--acc)}
 .brand .bl{width:22px;height:22px;border-radius:30%;overflow:hidden;display:block}
 .brand .bl svg,.brand .bl img{width:100%;height:100%;display:block}
+/* atualizações */
+.icbtn{position:relative}
+.icbtn.badge::after{content:"";position:absolute;top:9px;right:9px;width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px var(--bg)}
+.upd{background:var(--card2);border-radius:18px;padding:14px 16px}
+.upd .ut{font-size:13px;color:var(--sub)}
+.upd .us{font-size:16px;font-weight:600;margin-top:3px}
+.upd .us.new{color:var(--acc-txt)}
+.upd .rel{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.upd .rel b{font-size:14px;font-weight:600}
+.upd .rel span{font-size:12px;color:var(--sub);margin-left:6px}
+.upd .rel ul{margin:6px 0 0 18px;color:var(--sub);font-size:13.5px;line-height:1.5}
+.upd .btn{margin-top:14px}
 /* telas pequenas / baixas */
 @media (max-width:360px){.wd{padding:8px 10px 14px}.row{padding:14px 16px 14px 18px}.row b{font-size:16px}.sumrow{padding:12px 10px 4px 18px}.lblin{margin:8px 18px 14px;width:calc(100% - 36px)}.acard{padding:14px 14px 14px 18px}.cal{padding:10px 6px 12px}.cd{font-size:14px}.swt{width:40px;height:40px}}
 @media (max-height:640px){.wheel-wrap{margin-top:12px}.ring{padding-top:calc(28px + env(safe-area-inset-top))}.xbtn{width:76px;height:76px}.xhint{margin-bottom:12px}}
@@ -728,10 +740,12 @@ $('#setBtn').onclick=()=>{
   ${NATIVE?'':`<button class="btn" id="setNotif" ${np!=='default'?'disabled':''}>${nTxt}</button>`}
   <button class="btn pri" id="setTest">Testar alarme agora</button>
   <button class="btn" id="setLook">Aparência e cores</button>
+  ${CAN_UPD?'<h4>Atualizações</h4><div class="upd" id="updBox"></div>':''}
   ${NATIVE?`<button class="btn" id="setApp">Permissões do app</button><p class="note"><b>Como funciona:</b><br>O alarme usa o mesmo sistema do relógio do Android: toca com o app fechado, a tela bloqueada e no silencioso.<br>• O <b>teste</b> toca em 10 segundos: bloqueie a tela para ver.<br>• Deixe os itens da tela inicial todos liberados (aparece “Tudo pronto ✓”).<br>• Samsung: Configurações › Bateria › Limites de uso em segundo plano: o Combo Alarme não pode estar em “Apps em suspensão”.<br>• Só não toca com o celular desligado ou sem bateria.</p>`:`<p class="note"><b>Para o alarme tocar com certeza:</b><br>• Instale o app na tela inicial (menu do Chrome → “Instalar app”).<br>• À noite, deixe o app <b>aberto</b> e o celular no carregador.<br>• Volume de mídia alto e sem modo “não perturbe” bloqueando o Chrome.<br>• Se o app for fechado ou o celular apagar a tela por muito tempo, o Android pode pausar o app e o alarme atrasar ou não tocar.</p>`}`,
   m=>{const v=m.querySelector('#setName').value.trim();if(!v){toast('O nome não pode ficar vazio');return false}S.name=v;save();renderHome()},
   m=>{
     m.querySelector('#setLook').onclick=()=>{m.classList.remove('open');openAppearance()};
+    if(CAN_UPD){renderUpd();checkUpdate()}
     if(NATIVE){m.querySelector('#setApp').onclick=()=>Android.openSetting('app');
       m.querySelector('#setTest').onclick=()=>{m.classList.remove('open');Android.test();toast('O teste toca em 10 segundos. Pode bloquear a tela!',4000)};return}
     m.querySelector('#setNotif').onclick=()=>Notification.requestPermission().then(()=>{m.classList.remove('open');renderHome()});
@@ -739,6 +753,35 @@ $('#setBtn').onclick=()=>{
       startRing({id:'__teste',h:n.getHours(),m:n.getMinutes(),label:'Teste',sound:{on:true,tone:'classico'},vib:{on:true,pattern:'basica'},snooze:{on:true,interval:5,times:3},bg:'roxo'},3,true)};
   });
 };
+
+/* ========= atualizações (Releases do GitHub, só no APK) ========= */
+const CAN_UPD=NATIVE&&!!(window.Android&&Android.checkUpdate);
+let UPD=null,updBusy=null; // UPD: última resposta; updBusy: texto do botão enquanto baixa
+function checkUpdate(){if(!CAN_UPD)return;if(UPD&&UPD.type==='error')UPD=null;renderUpd();try{Android.checkUpdate()}catch(e){}}
+window.onUpdate=json=>{let ev;try{ev=JSON.parse(json)}catch(e){return}
+  if(ev.type==='info'){UPD=ev;updBusy=null;$('#setBtn').classList.toggle('badge',!!ev.newer.length)}
+  else if(ev.type==='progress')updBusy=ev.pct<0?'Baixando…':'Baixando… '+ev.pct+'%';
+  else if(ev.type==='installing'){updBusy='Confirme na janela do Android…';toast('Confirme a instalação na janela do Android',4000)}
+  else if(ev.type==='perm'){updBusy=null;toast('Ative "Permitir desta fonte" para o Combo Alarme e toque em Atualizar de novo',5500)}
+  else if(ev.type==='error'){updBusy=null;
+    if(ev.msg==='offline')UPD={type:'error'};
+    else toast({download:'Não consegui baixar. Confira a internet e tente de novo.',cancelado:'Atualização cancelada.',assinatura:'O Android recusou: o app instalado foi assinado com outra chave. Desinstale e instale pelo GitHub.',instalar:'O Android não conseguiu instalar a atualização.'}[ev.msg]||'Erro ao atualizar',5000)}
+  renderUpd()};
+function relNotes(t){const ls=String(t||'').split(/\r?\n/).map(l=>l.replace(/^\s*[-*]\s*/,'').trim()).filter(l=>l&&!/^#|Full Changelog|^Co-Authored/i.test(l)).slice(0,8);
+  return ls.length?'<ul>'+ls.map(l=>`<li>${esc(l)}</li>`).join('')+'</ul>':'<ul><li>Melhorias e correções</li></ul>'}
+function renderUpd(){const box=$('#updBox');if(!box)return;
+  let ver='';try{ver=Android.appVersion()}catch(e){}
+  let h=`<div class="ut">Versão instalada: ${esc(ver)}</div>`;
+  if(!UPD)h+='<div class="us">Procurando atualizações…</div>';
+  else if(UPD.type==='error')h+='<div class="us">Sem internet para procurar atualizações</div><button class="btn" data-upd="check">Tentar de novo</button>';
+  else if(!UPD.newer.length)h+='<div class="us">Você está na versão mais nova ✓</div>';
+  else{h+=`<div class="us new">Nova versão ${esc(UPD.latest)} disponível</div>`;
+    h+=UPD.newer.sort((a,b)=>b.n-a.n).slice(0,5).map(r=>`<div class="rel"><b>${esc(r.name)}</b>${r.date?`<span>${new Date(r.date).toLocaleDateString('pt-BR')}</span>`:''}${relNotes(r.notes)}</div>`).join('');
+    h+=`<button class="btn pri" data-upd="go" ${updBusy?'disabled':''}>${esc(updBusy||'Atualizar')}</button>`}
+  box.innerHTML=h;
+  box.onclick=e=>{const b=e.target.closest('[data-upd]');if(!b||b.disabled)return;
+    if(b.dataset.upd==='check')checkUpdate();
+    else if(UPD&&UPD.apk){updBusy='Baixando…';renderUpd();try{Android.installUpdate(UPD.apk)}catch(x){updBusy=null;renderUpd()}}}}
 
 /* ========= tela do alarme ========= */
 let ringing=null,ringClock=null;
@@ -834,6 +877,7 @@ window.onNativeResume=()=>{if(!S.name)return;prune();syncNative();if(cur==='home
 
 /* ========= início ========= */
 applyTheme();renderBrand();
+if(CAN_UPD&&S.name)setTimeout(checkUpdate,1500); // mostra a bolinha na engrenagem quando há versão nova
 prune();
 if(!S.name){show('onboard');cur='onboard';setTimeout(()=>$('#obName').focus(),300)}else go('home');
 if(NATIVE)syncNative();else applyWake();
