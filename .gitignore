@@ -1,0 +1,9 @@
+# Gerados ao compilar / pelo VS Code: não vão para o GitHub
+.gradle/
+build/
+app/build/
+local.properties
+*.keystore
+*.jks
+.idea/
+*.iml
