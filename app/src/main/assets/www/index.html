@@ -745,7 +745,7 @@ $('#setBtn').onclick=()=>{
   m=>{const v=m.querySelector('#setName').value.trim();if(!v){toast('O nome não pode ficar vazio');return false}S.name=v;save();renderHome()},
   m=>{
     m.querySelector('#setLook').onclick=()=>{m.classList.remove('open');openAppearance()};
-    if(CAN_UPD)renderUpd();
+    if(CAN_UPD){renderUpd();checkUpdate()}
     if(NATIVE){m.querySelector('#setApp').onclick=()=>Android.openSetting('app');
       m.querySelector('#setTest').onclick=()=>{m.classList.remove('open');Android.test();toast('O teste toca em 10 segundos. Pode bloquear a tela!',4000)};return}
     m.querySelector('#setNotif').onclick=()=>Notification.requestPermission().then(()=>{m.classList.remove('open');renderHome()});
@@ -754,16 +754,34 @@ $('#setBtn').onclick=()=>{
   });
 };
 
-/* ========= atualizações (só no APK) =========
-   O app não tem internet (com ela o Play Protect o marca como nocivo):
-   o botão abre a página de versões do GitHub no navegador. */
-const CAN_UPD=NATIVE&&!!(window.Android&&Android.openReleases);
+/* ========= atualizações (Releases do GitHub, só no APK) ========= */
+const CAN_UPD=NATIVE&&!!(window.Android&&Android.checkUpdate);
+let UPD=null,updBusy=null; // UPD: última resposta; updBusy: texto do botão enquanto baixa
+function checkUpdate(){if(!CAN_UPD)return;if(UPD&&UPD.type==='error')UPD=null;renderUpd();try{Android.checkUpdate()}catch(e){}}
+window.onUpdate=json=>{let ev;try{ev=JSON.parse(json)}catch(e){return}
+  if(ev.type==='info'){UPD=ev;updBusy=null;$('#setBtn').classList.toggle('badge',!!ev.newer.length)}
+  else if(ev.type==='progress')updBusy=ev.pct<0?'Baixando…':'Baixando… '+ev.pct+'%';
+  else if(ev.type==='installing'){updBusy='Confirme na janela do Android…';toast('Confirme a instalação na janela do Android',4000)}
+  else if(ev.type==='perm'){updBusy=null;toast('Ative "Permitir desta fonte" para o Combo Alarme e toque em Atualizar de novo',5500)}
+  else if(ev.type==='error'){updBusy=null;
+    if(ev.msg==='offline')UPD={type:'error'};
+    else toast({download:'Não consegui baixar. Confira a internet e tente de novo.',cancelado:'Atualização cancelada.',assinatura:'O Android recusou: o app instalado foi assinado com outra chave. Desinstale e instale pelo GitHub.',instalar:'O Android não conseguiu instalar a atualização.'}[ev.msg]||'Erro ao atualizar',5000)}
+  renderUpd()};
+function relNotes(t){const ls=String(t||'').split(/\r?\n/).map(l=>l.replace(/^\s*[-*]\s*/,'').trim()).filter(l=>l&&!/^#|Full Changelog|^Co-Authored/i.test(l)).slice(0,8);
+  return ls.length?'<ul>'+ls.map(l=>`<li>${esc(l)}</li>`).join('')+'</ul>':'<ul><li>Melhorias e correções</li></ul>'}
 function renderUpd(){const box=$('#updBox');if(!box)return;
   let ver='';try{ver=Android.appVersion()}catch(e){}
-  box.innerHTML=`<div class="ut">Versão instalada</div><div class="us">${esc(ver)}</div>
-    <button class="btn pri" data-upd="go">Ver versão nova no GitHub</button>
-    <p class="note">Abre a página de versões no navegador. Se o número lá for maior que o seu, baixe o <b>ComboAlarme.apk</b> e instale por cima: seus alarmes continuam salvos.</p>`;
-  box.onclick=e=>{if(!e.target.closest('[data-upd]'))return;let ok=false;try{ok=Android.openReleases()}catch(x){}if(!ok)toast('Não consegui abrir o navegador.')}}
+  let h=`<div class="ut">Versão instalada: ${esc(ver)}</div>`;
+  if(!UPD)h+='<div class="us">Procurando atualizações…</div>';
+  else if(UPD.type==='error')h+='<div class="us">Sem internet para procurar atualizações</div><button class="btn" data-upd="check">Tentar de novo</button>';
+  else if(!UPD.newer.length)h+='<div class="us">Você está na versão mais nova ✓</div>';
+  else{h+=`<div class="us new">Nova versão ${esc(UPD.latest)} disponível</div>`;
+    h+=UPD.newer.sort((a,b)=>b.n-a.n).slice(0,5).map(r=>`<div class="rel"><b>${esc(r.name)}</b>${r.date?`<span>${new Date(r.date).toLocaleDateString('pt-BR')}</span>`:''}${relNotes(r.notes)}</div>`).join('');
+    h+=`<button class="btn pri" data-upd="go" ${updBusy?'disabled':''}>${esc(updBusy||'Atualizar')}</button>`}
+  box.innerHTML=h;
+  box.onclick=e=>{const b=e.target.closest('[data-upd]');if(!b||b.disabled)return;
+    if(b.dataset.upd==='check')checkUpdate();
+    else if(UPD&&UPD.apk){updBusy='Baixando…';renderUpd();try{Android.installUpdate(UPD.apk)}catch(x){updBusy=null;renderUpd()}}}}
 
 /* ========= tela do alarme ========= */
 let ringing=null,ringClock=null;
@@ -859,6 +877,7 @@ window.onNativeResume=()=>{if(!S.name)return;prune();syncNative();if(cur==='home
 
 /* ========= início ========= */
 applyTheme();renderBrand();
+if(CAN_UPD&&S.name)setTimeout(checkUpdate,1500); // mostra a bolinha na engrenagem quando há versão nova
 prune();
 if(!S.name){show('onboard');cur='onboard';setTimeout(()=>$('#obName').focus(),300)}else go('home');
 if(NATIVE)syncNative();else applyWake();

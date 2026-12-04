@@ -12,8 +12,9 @@
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
-    <!-- Sem INTERNET nem REQUEST_INSTALL_PACKAGES de propósito: com elas o Play Protect marca o app como nocivo.
-         Atualizações: Configurações › Atualizações abre a página de Releases no navegador. -->
+    <!-- Só para procurar e baixar atualizações nas Releases do GitHub (Configurações › Atualizar) -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <application
         android:allowBackup="true"
@@ -154,6 +155,10 @@
 
         <receiver
             android:name=".AlarmReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".UpdateReceiver"
             android:exported="false" />
 
         <receiver

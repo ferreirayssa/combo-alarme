@@ -15,7 +15,7 @@ No relógio comum você precisa ficar ligando e desligando alarmes a cada semana
 - 🎨 8 planos de fundo para a tela do alarme
 - 👋 Pergunta seu nome e te cumprimenta: **"Combo Bom diaa!!"**, "Combo Boa tardee!!" ou "Combo Boa noitee!!"
 - 🔒 Usa o mesmo sistema de alarme do app Relógio do Android (`AlarmManager.setAlarmClock`): toca com o app fechado, a tela bloqueada e no silencioso, e reagenda sozinho depois de reiniciar o celular
-- 📴 Funciona 100% offline; nada sai do seu celular (o app nem tem permissão de internet)
+- 📴 Funciona offline; só acessa a internet para procurar atualizações nas Releases do GitHub (Configurações › Atualizações)
 
 ## Instalar
 
