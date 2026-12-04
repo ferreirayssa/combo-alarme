@@ -74,7 +74,25 @@ public class AlarmActivity extends Activity {
         return v;
     }
 
+    /** Cor dos botões escolhida em Aparência (e a cor do texto que contrasta com ela). */
+    private int accent = 0xFFC89EF0, accentInk = 0xFF1E1229;
+
+    private void loadAccent() {
+        try { accent = Color.parseColor(AlarmStore.data(this).optString("accent", "#c89ef0")); }
+        catch (Exception ignored) { }
+        double l = lum(Color.red(accent)) * .2126 + lum(Color.green(accent)) * .7152 + lum(Color.blue(accent)) * .0722;
+        accentInk = l > .2
+                ? Color.rgb((int) (Color.red(accent) * .16), (int) (Color.green(accent) * .16), (int) (Color.blue(accent) * .16))
+                : Color.WHITE;
+    }
+
+    private static double lum(int v) {
+        double c = v / 255.0;
+        return c <= .03928 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4);
+    }
+
     private void buildUi() {
+        loadAccent();
         root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -147,7 +165,7 @@ public class AlarmActivity extends Activity {
         snzBox.setOrientation(LinearLayout.HORIZONTAL);
         snzBox.setGravity(Gravity.CENTER_VERTICAL);
         GradientDrawable pill = new GradientDrawable();
-        pill.setColor(0xFF5B5BD6);
+        pill.setColor(accent);
         pill.setCornerRadius(dp(40));
         snzBox.setBackground(pill);
         TextView minus = text(26, true, 1f);
@@ -164,6 +182,9 @@ public class AlarmActivity extends Activity {
         plus.setText("+");
         plus.setPadding(dp(10), dp(8), dp(18), dp(8));
         plus.setOnClickListener(v -> step(1));
+        minus.setTextColor(accentInk);
+        tSnz.setTextColor(accentInk);
+        plus.setTextColor(accentInk);
         snzBox.addView(minus);
         snzBox.addView(tSnz);
         snzBox.addView(plus);

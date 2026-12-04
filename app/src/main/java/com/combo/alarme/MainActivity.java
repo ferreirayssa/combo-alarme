@@ -13,6 +13,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.PowerManager;
 import android.provider.Settings;
+import android.view.View;
 import android.util.Base64;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
@@ -35,12 +36,11 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
-        getWindow().setStatusBarColor(Color.BLACK);
-        getWindow().setNavigationBarColor(Color.BLACK);
-
         wv = new WebView(this);
-        wv.setBackgroundColor(Color.BLACK);
         setContentView(wv);
+        // Usa as cores do último tema escolhido, para não piscar preto no tema claro
+        applyBars(AlarmStore.prefs(this).getString("barColor", "#0e0e11"),
+                AlarmStore.prefs(this).getBoolean("barLight", false));
         WebSettings s = wv.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
@@ -94,6 +94,17 @@ public class MainActivity extends Activity {
         notifyWeb();
     }
 
+    private void applyBars(String hex, boolean light) {
+        int c;
+        try { c = Color.parseColor(hex); } catch (Exception e) { c = Color.BLACK; }
+        getWindow().setStatusBarColor(c);
+        getWindow().setNavigationBarColor(c);
+        if (wv != null) wv.setBackgroundColor(c);
+        int f = getWindow().getDecorView().getSystemUiVisibility();
+        int lf = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+        getWindow().getDecorView().setSystemUiVisibility(light ? (f | lf) : (f & ~lf));
+    }
+
     private void notifyWeb() {
         if (wv != null) wv.evaluateJavascript("window.onNativeResume&&onNativeResume()", null);
     }
@@ -121,6 +132,12 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void sync(String json) {
             AlarmStore.sync(MainActivity.this, json);
+        }
+
+        @JavascriptInterface
+        public void setBars(String hex, boolean light) {
+            AlarmStore.prefs(MainActivity.this).edit().putString("barColor", hex).putBoolean("barLight", light).apply();
+            runOnUiThread(() -> applyBars(hex, light));
         }
 
         @JavascriptInterface
