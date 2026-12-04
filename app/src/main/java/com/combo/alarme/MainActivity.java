@@ -10,7 +10,7 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.media.AudioAttributes;
-import android.media.Ringtone;
+import android.media.MediaPlayer;
 import android.media.RingtoneManager;
 import android.graphics.Color;
 import android.net.Uri;
@@ -117,10 +117,32 @@ public class MainActivity extends Activity {
         return new ComponentName(getPackageName(), "com.combo.alarme.Logo" + Character.toUpperCase(k.charAt(0)) + k.substring(1));
     }
 
-    private Ringtone preview;
+    private MediaPlayer preview;
 
     private void stopPreview() {
-        if (preview != null) { try { preview.stop(); } catch (Exception ignored) { } preview = null; }
+        if (preview != null) {
+            try { preview.stop(); } catch (Exception ignored) { }
+            try { preview.release(); } catch (Exception ignored) { }
+            preview = null;
+        }
+    }
+
+    /** Prévia pelo canal de ALARME, igual ao alarme de verdade (não depende do volume de mídia). */
+    private void playPreview(String tone) {
+        stopPreview();
+        MediaPlayer mp = new MediaPlayer();
+        try {
+            mp.setAudioAttributes(new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ALARM)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
+            AlarmService.setSource(this, mp, tone);
+            mp.setLooping(true);
+            mp.prepare();
+            mp.start();
+            preview = mp;
+        } catch (Exception e) {
+            try { mp.release(); } catch (Exception ignored) { }
+        }
     }
 
     @Override
@@ -217,17 +239,13 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void previewTone(String tone) {
+            runOnUiThread(() -> playPreview(tone));
+        }
+
+        @JavascriptInterface
         public void previewSystem(String uri) {
-            runOnUiThread(() -> {
-                stopPreview();
-                try {
-                    preview = RingtoneManager.getRingtone(MainActivity.this, Uri.parse(uri));
-                    preview.setAudioAttributes(new AudioAttributes.Builder()
-                            .setUsage(AudioAttributes.USAGE_ALARM)
-                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
-                    preview.play();
-                } catch (Exception ignored) { }
-            });
+            runOnUiThread(() -> playPreview("sys:" + uri));
         }
 
         @JavascriptInterface

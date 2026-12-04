@@ -176,7 +176,7 @@ public class AlarmService extends Service {
         }
     }
 
-    private int rawId(String tone) {
+    static int rawId(String tone) {
         switch (tone) {
             case "manha": return R.raw.manha;
             case "sininho": return R.raw.sininho;
@@ -193,9 +193,9 @@ public class AlarmService extends Service {
     /** Sons de meme: ficam em assets/www/sons para a tela também conseguir tocar a prévia. */
     static String asset(String tone) {
         switch (tone) {
-            case "fnaf": return "fnaf.mp3";
-            case "jojo": return "jojo_toddyn.mp3";
-            case "sirene": return "sirene.mp3";
+            case "fnaf": return "fnaf.wav";
+            case "jojo": return "jojo_toddyn.wav";
+            case "sirene": return "sirene.wav";
             default: return null;
         }
     }
@@ -233,6 +233,23 @@ public class AlarmService extends Service {
         }
     }
 
+    /** Escolhe o arquivo do som. Usado pelo alarme e pela prévia na tela (MainActivity.previewTone). */
+    static void setSource(Context c, MediaPlayer mp, String tone) throws Exception {
+        File f = new File(c.getFilesDir(), "custom_sound");
+        if ("custom".equals(tone) && f.exists()) {
+            mp.setDataSource(f.getPath());
+        } else if (tone.startsWith("sys:")) {
+            // Toque de alarme do próprio celular (o mesmo que o app Relógio oferece)
+            mp.setDataSource(c, Uri.parse(tone.substring(4)));
+        } else if (asset(tone) != null) {
+            try (AssetFileDescriptor fd = c.getAssets().openFd("www/sons/" + asset(tone))) {
+                mp.setDataSource(fd.getFileDescriptor(), fd.getStartOffset(), fd.getLength());
+            }
+        } else {
+            mp.setDataSource(c, Uri.parse("android.resource://" + c.getPackageName() + "/" + rawId(tone)));
+        }
+    }
+
     private boolean startPlayer(String tone) {
         try {
             mp = new MediaPlayer();
@@ -240,19 +257,7 @@ public class AlarmService extends Service {
                     .setUsage(AudioAttributes.USAGE_ALARM)
                     .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                     .build());
-            File f = new File(getFilesDir(), "custom_sound");
-            if ("custom".equals(tone) && f.exists()) {
-                mp.setDataSource(f.getPath());
-            } else if (tone.startsWith("sys:")) {
-                // Toque de alarme do próprio celular (o mesmo que o app Relógio oferece)
-                mp.setDataSource(this, Uri.parse(tone.substring(4)));
-            } else if (asset(tone) != null) {
-                try (AssetFileDescriptor fd = getAssets().openFd("www/sons/" + asset(tone))) {
-                    mp.setDataSource(fd.getFileDescriptor(), fd.getStartOffset(), fd.getLength());
-                }
-            } else {
-                mp.setDataSource(this, Uri.parse("android.resource://" + getPackageName() + "/" + rawId(tone)));
-            }
+            setSource(this, mp, tone);
             mp.setLooping(true);
             mp.prepare();
             vol = 0.3f;
