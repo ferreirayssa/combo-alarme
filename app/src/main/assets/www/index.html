@@ -382,9 +382,9 @@ const TONES={
   digital:{n:'Digital',len:1.4,p(t,d){for(let k=0;k<2;k++)for(let i=0;i<4;i++)note(t+k*.6+i*.08,1320,.05,'square',.15,d)}},
   antigo:{n:'Despertador antigo',len:.48,p(t,d){for(let i=0;i<6;i++)note(t+i*.08,i%2?1900:2150,.06,'square',.11,d)}},
   // memes (assets/www/sons)
-  sirene:{n:'Sirene',g:'meme',file:'sons/sirene.wav'},
-  fnaf:{n:'FNAF',g:'meme',file:'sons/fnaf.wav'},
-  jojo:{n:'Jojo Todynho',g:'meme',file:'sons/jojo_toddyn.wav'}
+  sirene:{n:'Sirene',g:'meme',file:'sons/sirene.mp3'},
+  fnaf:{n:'FNAF',g:'meme',file:'sons/fnaf.mp3'},
+  jojo:{n:'Jojo Todynho',g:'meme',file:'sons/jojo_toddyn.mp3'}
 };
 const toneName=s=>s.tone==='custom'?(S.customSound?S.customSound.name:'Som do celular'):String(s.tone).startsWith('sys:')?(s.name||'Som do celular'):(TONES[s.tone]||TONES.classico).n;
 function playFile(src,preview){const el=new Audio(src);audioEl=el;el.loop=true;el.volume=preview?1:.3;

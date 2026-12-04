@@ -190,9 +190,9 @@ public class AlarmService extends Service {
     /** Sons de meme: ficam em assets/www/sons para a tela também conseguir tocar a prévia. */
     static String asset(String tone) {
         switch (tone) {
-            case "fnaf": return "fnaf.wav";
-            case "jojo": return "jojo_toddyn.wav";
-            case "sirene": return "sirene.wav";
+            case "fnaf": return "fnaf.mp3";
+            case "jojo": return "jojo_toddyn.mp3";
+            case "sirene": return "sirene.mp3";
             default: return null;
         }
     }
