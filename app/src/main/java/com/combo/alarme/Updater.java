@@ -1,34 +1,29 @@
 package com.combo.alarme;
 
-import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
-import android.content.pm.PackageInstaller;
 import android.net.Uri;
 import android.os.Build;
-import android.provider.Settings;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
-import java.io.OutputStream;
 import java.lang.ref.WeakReference;
 import java.net.HttpURLConnection;
 import java.net.URL;
 
 /**
- * Atualização pelo GitHub: lê as Releases (vX.Y.N, onde N é o versionCode),
- * baixa o ComboAlarme.apk mais novo e pede ao Android para instalar por cima.
+ * Atualização pelo GitHub: lê as Releases (vX.Y.N, onde N é o versionCode)
+ * e abre o ComboAlarme.apk mais novo no navegador para baixar e instalar.
  * As respostas vão para a tela em window.onUpdate({type, ...}).
  */
 final class Updater {
     static final String RELEASES = "https://api.github.com/repos/ferreirayssa/combo-alarme/releases?per_page=20";
 
     static WeakReference<MainActivity> act = new WeakReference<>(null);
-    static volatile boolean busy;
 
     private Updater() { }
 
@@ -115,56 +110,14 @@ final class Updater {
         }).start();
     }
 
-    /** Baixa o APK direto para o instalador do Android (sem precisar de FileProvider). */
+    /** Abre o download do APK novo no navegador; a pessoa instala pela notificação do download. */
     static void install(MainActivity a, String url) {
         act = new WeakReference<>(a);
-        if (busy) return;
-        if (Build.VERSION.SDK_INT >= 26 && !a.getPackageManager().canRequestPackageInstalls()) {
-            try { emit(new JSONObject().put("type", "perm")); } catch (Exception ignored) { }
-            try {
-                a.startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                        Uri.parse("package:" + a.getPackageName())));
-            } catch (Exception ignored) { }
-            return;
+        try {
+            a.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            emit(new JSONObject().put("type", "opened"));
+        } catch (Exception e) {
+            error("navegador");
         }
-        busy = true;
-        new Thread(() -> {
-            PackageInstaller.Session s = null;
-            try {
-                HttpURLConnection c = open(url);
-                c.setRequestProperty("Accept", "application/octet-stream");
-                if (c.getResponseCode() != 200) throw new Exception("HTTP " + c.getResponseCode());
-                long total = c.getContentLengthLong();
-                PackageInstaller pi = a.getPackageManager().getPackageInstaller();
-                PackageInstaller.SessionParams p = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
-                p.setAppPackageName(a.getPackageName());
-                if (total > 0) p.setSize(total);
-                s = pi.openSession(pi.createSession(p));
-                try (InputStream in = c.getInputStream(); OutputStream out = s.openWrite("ComboAlarme.apk", 0, total > 0 ? total : -1)) {
-                    byte[] b = new byte[65536];
-                    long done = 0;
-                    int last = -1;
-                    for (int n; (n = in.read(b)) > 0; ) {
-                        out.write(b, 0, n);
-                        done += n;
-                        int pct = total > 0 ? (int) (done * 100 / total) : -1;
-                        if (pct != last && (pct < 0 || pct % 2 == 0)) {
-                            last = pct;
-                            emit(new JSONObject().put("type", "progress").put("pct", pct));
-                        }
-                    }
-                    s.fsync(out);
-                }
-                int flags = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0);
-                PendingIntent done = PendingIntent.getBroadcast(a, 3, new Intent(a, UpdateReceiver.class), flags);
-                emit(new JSONObject().put("type", "installing"));
-                s.commit(done.getIntentSender());
-                s.close();
-            } catch (Exception e) {
-                if (s != null) try { s.abandon(); } catch (Exception ignored) { }
-                busy = false;
-                error("download");
-            }
-        }).start();
     }
 }

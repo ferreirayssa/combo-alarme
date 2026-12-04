@@ -760,12 +760,10 @@ let UPD=null,updBusy=null; // UPD: última resposta; updBusy: texto do botão en
 function checkUpdate(){if(!CAN_UPD)return;if(UPD&&UPD.type==='error')UPD=null;renderUpd();try{Android.checkUpdate()}catch(e){}}
 window.onUpdate=json=>{let ev;try{ev=JSON.parse(json)}catch(e){return}
   if(ev.type==='info'){UPD=ev;updBusy=null;$('#setBtn').classList.toggle('badge',!!ev.newer.length)}
-  else if(ev.type==='progress')updBusy=ev.pct<0?'Baixando…':'Baixando… '+ev.pct+'%';
-  else if(ev.type==='installing'){updBusy='Confirme na janela do Android…';toast('Confirme a instalação na janela do Android',4000)}
-  else if(ev.type==='perm'){updBusy=null;toast('Ative "Permitir desta fonte" para o Combo Alarme e toque em Atualizar de novo',5500)}
+  else if(ev.type==='opened'){updBusy=null;toast('O download começou no navegador. Quando terminar, toque na notificação para instalar.',6000)}
   else if(ev.type==='error'){updBusy=null;
     if(ev.msg==='offline')UPD={type:'error'};
-    else toast({download:'Não consegui baixar. Confira a internet e tente de novo.',cancelado:'Atualização cancelada.',assinatura:'O Android recusou: o app instalado foi assinado com outra chave. Desinstale e instale pelo GitHub.',instalar:'O Android não conseguiu instalar a atualização.'}[ev.msg]||'Erro ao atualizar',5000)}
+    else toast('Não consegui abrir o navegador para baixar a atualização.',5000)}
   renderUpd()};
 function relNotes(t){const ls=String(t||'').split(/\r?\n/).map(l=>l.replace(/^\s*[-*]\s*/,'').trim()).filter(l=>l&&!/^#|Full Changelog|^Co-Authored/i.test(l)).slice(0,8);
   return ls.length?'<ul>'+ls.map(l=>`<li>${esc(l)}</li>`).join('')+'</ul>':'<ul><li>Melhorias e correções</li></ul>'}
@@ -781,7 +779,7 @@ function renderUpd(){const box=$('#updBox');if(!box)return;
   box.innerHTML=h;
   box.onclick=e=>{const b=e.target.closest('[data-upd]');if(!b||b.disabled)return;
     if(b.dataset.upd==='check')checkUpdate();
-    else if(UPD&&UPD.apk){updBusy='Baixando…';renderUpd();try{Android.installUpdate(UPD.apk)}catch(x){updBusy=null;renderUpd()}}}}
+    else if(UPD&&UPD.apk){updBusy='Abrindo o download…';renderUpd();try{Android.installUpdate(UPD.apk)}catch(x){updBusy=null;renderUpd()}}}}
 
 /* ========= tela do alarme ========= */
 let ringing=null,ringClock=null;
