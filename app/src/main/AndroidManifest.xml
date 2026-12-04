@@ -12,9 +12,8 @@
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
-    <!-- Só para procurar atualizações nas Releases do GitHub (Configurações › Atualizações).
-         O APK novo é baixado pelo navegador: o app não instala nada sozinho (o Play Protect bloqueia apps que fazem isso). -->
-    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Sem INTERNET nem REQUEST_INSTALL_PACKAGES de propósito: com elas o Play Protect marca o app como nocivo.
+         Atualizações: Configurações › Atualizações abre a página de Releases no navegador. -->
 
     <application
         android:allowBackup="true"
