@@ -52,7 +52,6 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 /* home */
 .topbar{display:flex;align-items:center;gap:2px;padding:10px 8px 0 22px}
 .brand{flex:1;display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:var(--sub)}
-.brand i{width:8px;height:8px;border-radius:50%;background:var(--acc)}
 .icbtn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--txt);transition:background .15s}
 .icbtn:active{background:var(--card2)}
 .icbtn svg{width:22px;height:22px}
@@ -90,11 +89,9 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #editor{padding-bottom:0}
 .wheel-wrap{position:relative;isolation:isolate;display:flex;justify-content:center;align-items:center;margin:26px 16px 8px}
 .wheel-wrap::before{content:"";position:absolute;left:8%;right:8%;top:50%;height:var(--IH);transform:translateY(-50%);background:var(--card);border:1px solid var(--line);border-radius:20px;z-index:-1}
-.col{height:calc(var(--IH)*3);width:clamp(88px,30vw,118px);overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;-webkit-mask-image:linear-gradient(transparent,#000 28%,#000 72%,transparent);mask-image:linear-gradient(transparent,#000 28%,#000 72%,transparent)}
-.col::-webkit-scrollbar{display:none}
-.col .sp{height:var(--IH)}
-.col .it{height:var(--IH);line-height:var(--IH);text-align:center;font-size:calc(var(--IH)*.7);font-weight:600;color:var(--mute);scroll-snap-align:center;font-variant-numeric:tabular-nums;transition:color .12s,font-size .12s}
-.col .it.sel{color:var(--txt);font-size:calc(var(--IH)*.92)}
+.col{position:relative;height:calc(var(--IH)*3);width:clamp(88px,30vw,118px);overflow:hidden;touch-action:none;cursor:grab;-webkit-mask-image:linear-gradient(transparent,#000 28%,#000 72%,transparent);mask-image:linear-gradient(transparent,#000 28%,#000 72%,transparent)}
+.col .it{position:absolute;left:0;right:0;top:0;height:var(--IH);line-height:var(--IH);text-align:center;font-size:calc(var(--IH)*.7);font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums;will-change:transform;transition:color .12s;pointer-events:none}
+.col .it.sel{color:var(--txt)}
 .colon{font-size:calc(var(--IH)*.8);font-weight:600;padding:0 4px 8px;color:var(--sub)}
 .eta{text-align:center;color:var(--sub);font-size:14px;min-height:20px;margin-bottom:16px}
 .sheet{background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:26px;margin:0 12px;padding:6px 0 4px}
@@ -215,6 +212,16 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .pv .chip{pointer-events:none}
 .pv .pb{background:var(--acc);color:var(--acc-ink);border-radius:20px;padding:10px 16px;font-weight:700;font-size:14px}
 
+/* ícone do app */
+.logos{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 10px;justify-items:center}
+.lgo{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--sub)}
+.lgo .ic{width:58px;height:58px;border-radius:30%;overflow:hidden;display:block;transition:transform .12s,box-shadow .15s}
+.lgo .ic svg,.lgo .ic img{width:100%;height:100%;display:block}
+.lgo:active .ic{transform:scale(.92)}
+.lgo.on{color:var(--txt)}
+.lgo.on .ic{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--acc)}
+.brand .bl{width:22px;height:22px;border-radius:30%;overflow:hidden;display:block}
+.brand .bl svg,.brand .bl img{width:100%;height:100%;display:block}
 /* telas pequenas / baixas */
 @media (max-width:360px){.wd{padding:8px 10px 14px}.row{padding:14px 16px 14px 18px}.row b{font-size:16px}.sumrow{padding:12px 10px 4px 18px}.lblin{margin:8px 18px 14px;width:calc(100% - 36px)}.acard{padding:14px 14px 14px 18px}.cal{padding:10px 6px 12px}.cd{font-size:14px}.swt{width:40px;height:40px}}
 @media (max-height:640px){.wheel-wrap{margin-top:12px}.ring{padding-top:calc(28px + env(safe-area-inset-top))}.xbtn{width:76px;height:76px}.xhint{margin-bottom:12px}}
@@ -235,15 +242,14 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 <!-- Lista de alarmes -->
 <section id="home" class="screen">
   <div class="topbar">
-    <div class="brand"><i></i>Combo Alarme</div>
+    <div class="brand"><span class="bl" id="brandLogo"></span>Combo Alarme</div>
     <button id="installBtn" class="install" hidden>Instalar app</button>
     <button id="themeBtn" class="icbtn" aria-label="Aparência"><svg viewBox="0 0 24 24"><path d="M12 22a10 10 0 1 1 10-10c0 2.8-2.2 4-4 4h-2.2a1.8 1.8 0 0 0-1.3 3.1A1.6 1.6 0 0 1 12 22z"/><circle cx="7.5" cy="10.5" r="1.2" fill="currentColor"/><circle cx="11" cy="6.5" r="1.2" fill="currentColor"/><circle cx="16" cy="8" r="1.2" fill="currentColor"/></svg></button>
     <button id="setBtn" class="icbtn" aria-label="Configurações"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </div>
   <div class="hhead"><h1 id="hGreet"></h1><div class="nextchip" id="hNextBox"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M5 3 2 6M22 6l-3-3"/></svg><span id="hNext"></span></div></div>
   <div class="info" id="info">
-    <button class="row" id="rowAwake" style="border-top:0"><div class="rt"><b>Modo plantão</b><small>Mantém a tela ligada pro alarme não falhar</small></div><i class="vl"></i><span class="sw" id="swAwake"></span></button>
-    <button class="row" id="rowNotif" hidden><div class="rt"><b>Notificações</b><small>Toque para permitir</small></div></button>
+    <button class="row" id="rowNotif" style="border-top:0" hidden><div class="rt"><b>Notificações</b><small>Toque para permitir</small></div></button>
   </div>
   <div class="sec" id="secTitle">Alarmes</div>
   <div class="list" id="list"></div>
@@ -297,8 +303,6 @@ const WDL=['D','S','T','Q','Q','S','S'];
 const WDLONG=['dom.','seg.','ter.','qua.','qui.','sex.','sáb.'];
 const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 const MESF=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
-let IH=72;
-const readIH=()=>{const v=parseFloat(getComputedStyle(document.querySelector('.col')||document.documentElement).height)/3;if(v>0)IH=v};
 const greeting=h=>h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';
 const combo=h=>h<12?'Combo Bom diaa!!':h<18?'Combo Boa tardee!!':'Combo Boa noitee!!';
 const firstName=()=>(S.name||'').trim().split(/\s+/)[0]||'';
@@ -308,7 +312,7 @@ function relDay(d){const t=new Date();const diff=Math.round((new Date(d.getFullY
 
 /* ========= estado (localStorage) ========= */
 const KEY='comboAlarme.v1';
-const DEF={name:'',alarms:[],settings:{keepAwake:false},customSound:null,snoozes:[],fired:{},lastCheck:0};
+const DEF={name:'',alarms:[],settings:{},customSound:null,snoozes:[],fired:{},lastCheck:0};
 function load(){let s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}return Object.assign(JSON.parse(JSON.stringify(DEF)),s||{})}
 let S=load();
 const NATIVE=!!window.Android; // true quando roda dentro do APK
@@ -439,9 +443,26 @@ function applyTheme(t){
   const bg=THEMES[mode].bg;document.querySelector('meta[name=theme-color]').content=bg;
   if(NATIVE&&Android.setBars)try{Android.setBars(bg,light)}catch(e){}
 }
+/* logos do app (iguais aos ícones do Android em res/drawable/logo_*.xml) */
+const LOGOS={original:{n:'Original',img:'icons/icon-192.png'},
+  noite:{n:'Noite',g:['#0B1A2E','#3D5A80'],f:'#1D3557',d:'#A8DADC'},
+  aurora:{n:'Aurora',g:['#1A1033','#2FB8A6'],f:'#3A2A8C',d:'#7FF0DD'},
+  rosa:{n:'Rosa',g:['#3B1240','#F2A1B6'],f:'#A23D82',d:'#FFD1E0'},
+  sol:{n:'Sol',g:['#5A1E0E','#F9C74F'],f:'#D9541E',d:'#FFE8A3'},
+  floresta:{n:'Floresta',g:['#0F2A1D','#95D5B2'],f:'#2D6A4F',d:'#C7F0D8'},
+  preto:{n:'Preto',g:['#000000','#2A2A2A'],f:'#1C1C1C',d:'#FFFFFF'},
+  claro:{n:'Claro',g:['#F7F7F9','#DCDCE4'],f:'#FFFFFF',d:'#FF6B5E',ink:'#1C1C22'}};
+let logoN=0;
+function logoSvg(k){const L=LOGOS[k]||LOGOS.original;if(L.img)return`<img src="${L.img}" alt="">`;
+  const ink=L.ink||'#FFFFFF',id='lg'+(++logoN);
+  return`<svg viewBox="18 18 72 72" style="fill:none;stroke:none"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${L.g[0]}"/><stop offset="1" stop-color="${L.g[1]}"/></linearGradient></defs><rect width="108" height="108" fill="url(#${id})"/><g transform="translate(54 54) scale(.86) translate(-54 -54)"><circle cx="33" cy="35" r="8.5" fill="${ink}"/><circle cx="75" cy="35" r="8.5" fill="${ink}"/><circle cx="54" cy="57" r="27" fill="${ink}"/><circle cx="54" cy="57" r="23" fill="${L.f}"/><path d="M54 43V57L63.5 62.5" stroke="${ink}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="54" cy="57" r="3" fill="${L.d}"/></g></svg>`}
+const CAN_LOGO=NATIVE&&!!(window.Android&&Android.setLogo);
+function curLogo(){if(CAN_LOGO){try{const k=Android.getLogo();if(LOGOS[k])return k}catch(e){}}return LOGOS[S.settings.logo]?S.settings.logo:'original'}
+function renderBrand(){$('#brandLogo').innerHTML=logoSvg(curLogo())}
 function openAppearance(){
   const orig={theme:S.settings.theme||'escuro',accent:S.settings.accent||DEF_ACC};
   const cur={...orig};let[hh,ss,ll]=hex2hsl(cur.accent);
+  const origLogo=curLogo();let logo=origLogo;
   const check='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   const html=`<h4>Tema</h4><div class="seg">${Object.entries(THEMES).map(([k,t])=>`<button data-th="${k}"><span style="background:${t.dot}"></span>${t.n}</button>`).join('')}</div>
   <h4>Cor dos botões</h4><div class="swatches">${ACCENTS.map(([n,c])=>`<button class="swt" data-ac="${c}" style="background:${c};color:${lum(hex2rgb(c))>.2?'#111':'#fff'}" aria-label="${n}">${check}</button>`).join('')}</div>
@@ -449,8 +470,14 @@ function openAppearance(){
     <label>Tom</label><input type="range" class="rng" id="apH" min="0" max="359" style="background:linear-gradient(90deg,#f44,#fa4,#ee4,#4e4,#4ee,#44f,#e4e,#f44)">
     <label>Intensidade</label><input type="range" class="rng" id="apS" min="0" max="100">
     <label>Claridade</label><input type="range" class="rng" id="apL" min="20" max="85"></div>
-  <div class="pv"><span class="sw on"></span><span class="chip on">5 min</span><span class="pb">Salvar</span><span class="chip">Seg</span></div>`;
-  dialog('Aparência',html,()=>{S.settings.theme=cur.theme;S.settings.accent=cur.accent;save();toast('Aparência salva')},m=>{
+  <div class="pv"><span class="sw on"></span><span class="chip on">5 min</span><span class="pb">Salvar</span><span class="chip">Seg</span></div>
+  ${CAN_LOGO?`<h4>Ícone do app</h4><div class="logos">${Object.entries(LOGOS).map(([k,L])=>`<button class="lgo" data-lg="${k}"><span class="ic">${logoSvg(k)}</span>${L.n}</button>`).join('')}</div>
+  <p class="note">O ícone na tela do celular pode levar alguns segundos para mudar. Se você tinha arrastado o app para a tela inicial, talvez precise colocar de novo.</p>`:''}`;
+  dialog('Aparência',html,()=>{S.settings.theme=cur.theme;S.settings.accent=cur.accent;
+    if(CAN_LOGO&&logo!==origLogo){let ok=false;try{ok=Android.setLogo(logo)}catch(e){}
+      if(ok){S.settings.logo=logo;save();renderBrand();toast('Pronto! O ícone do app vai mudar em instantes',3500);return}
+      toast('Não consegui trocar o ícone do app')}
+    save();toast('Aparência salva')},m=>{
     const H=m.querySelector('#apH'),Sa=m.querySelector('#apS'),Li=m.querySelector('#apL');
     const sync=()=>{applyTheme(cur);
       m.querySelectorAll('[data-th]').forEach(b=>b.classList.toggle('on',b.dataset.th===cur.theme));
@@ -460,6 +487,8 @@ function openAppearance(){
       Li.style.background=`linear-gradient(90deg,${hsl2hex(hh,ss,20)},${hsl2hex(hh,ss,52)},${hsl2hex(hh,ss,85)})`;
       m.querySelector('#apHex').textContent=cur.accent.toUpperCase()};
     m.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{cur.theme=b.dataset.th;sync()});
+    const lg=()=>m.querySelectorAll('[data-lg]').forEach(b=>b.classList.toggle('on',b.dataset.lg===logo));
+    m.querySelectorAll('[data-lg]').forEach(b=>b.onclick=()=>{logo=b.dataset.lg;lg()});lg();
     m.querySelectorAll('[data-ac]').forEach(b=>b.onclick=()=>{cur.accent=b.dataset.ac;[hh,ss,ll]=hex2hsl(cur.accent);sync()});
     const slide=()=>{hh=+H.value;ss=+Sa.value;ll=+Li.value;cur.accent=hsl2hex(hh,ss,ll);sync()};
     [H,Sa,Li].forEach(x=>x.oninput=slide);
@@ -491,9 +520,9 @@ function renderHome(){
   const setNext=()=>{$('#hNext').textContent=best?'Próximo em '+fmtLeft(best-Date.now()):'Nenhum alarme ativo';$('#hNextBox').classList.toggle('none',!best)};setNext();
   if(NATIVE){try{const nx=JSON.parse(Android.nextInfo()||'null');if(nx&&nx.snz&&nx.at>Date.now()&&(!best||nx.at<best))best=nx.at}catch(e){}
     setNext();renderChecklist()}
-  else{$('#swAwake').classList.toggle('on',!!S.settings.keepAwake);
+  else{
   const np='Notification' in window?Notification.permission:'denied';
-  $('#rowNotif').hidden=np!=='default';}
+  $('#rowNotif').hidden=np!=='default';$('#info').hidden=$('#rowNotif').hidden;}
   const list=$('#list');
   const arr=[...S.alarms].sort((a,b)=>a.h*60+a.m-(b.h*60+b.m));
   $('#secTitle').hidden=!arr.length;
@@ -519,7 +548,6 @@ function renderChecklist(){
     :'<div class="row" style="border-top:0"><div class="rt"><b>Falta liberar '+pend.length+(pend.length>1?' itens':' item')+'</b><small style="color:var(--sub)">Toque em cada um e permita</small></div></div>'+pend.map(([k,t,d])=>`<button class="row" data-set="${k}"><div class="rt"><b>${t}</b><small>${d} · toque para liberar</small></div></button>`).join('');
 }
 $('#info').addEventListener('click',e=>{const b=e.target.closest('[data-set]');if(b&&NATIVE)Android.openSetting(b.dataset.set)});
-$('#rowAwake').onclick=()=>{S.settings.keepAwake=!S.settings.keepAwake;save();applyWake();renderHome();toast(S.settings.keepAwake?'Modo plantão ligado: deixe o app aberto e o celular carregando':'Modo plantão desligado')};
 $('#rowNotif').onclick=()=>{if('Notification' in window)Notification.requestPermission().then(renderHome)};
 
 /* ========= editor ========= */
@@ -532,19 +560,45 @@ function openEditor(id){
   if(draft.dates.length){const f=parseYmd(draft.dates[0]);calM=new Date(f.getFullYear(),f.getMonth(),1)}
   $('#lbl').value=draft.label;$('#delBtn').hidden=!a;
   go('editor');$('#editor').scrollTop=0;
-  makeWheel($('#colH'),24,draft.h,v=>{draft.h=v;renderEditor(true)},i=>String(i));
+  makeWheel($('#colH'),24,draft.h,v=>{draft.h=v;renderEditor(true)},pad);
   makeWheel($('#colM'),60,draft.m,v=>{draft.m=v;renderEditor(true)},pad);
   renderEditor();
 }
+/* Roleta circular (depois do 59 vem o 00, antes do 0 vem o 23).
+   O valor é decidido na hora em que o dedo solta: o que aparece no meio é o que é salvo. */
 function makeWheel(el,n,val,onChange,fmt){
-  readIH();
-  el.innerHTML='<div class="sp"></div>'+Array.from({length:n},(_,i)=>`<div class="it">${fmt(i)}</div>`).join('')+'<div class="sp"></div>';
-  const items=[...el.querySelectorAll('.it')];
-  const upd=()=>{const i=Math.max(0,Math.min(n-1,Math.round(el.scrollTop/IH)));if(el._v!==i){items.forEach((x,j)=>x.classList.toggle('sel',j===i));const ch=el._v!==undefined&&el._ready;el._v=i;if(ch)onChange(i)}};
-  el._v=undefined;el._ready=false;el.onscroll=upd;
-  items.forEach((x,j)=>x.onclick=()=>el.scrollTo({top:j*IH,behavior:'smooth'}));
-  requestAnimationFrame(()=>{el.scrollTop=val*IH;upd();el._ready=true});
+  cancelAnimationFrame(el._raf);
+  const VIS=3,md=v=>((Math.round(v)%n)+n)%n;
+  el.innerHTML=Array.from({length:VIS*2+1},()=>'<div class="it"></div>').join('');
+  const items=[...el.children];
+  let pos=md(val),tick=md(val),drag=null;
+  el._val=md(val);
+  const ih=()=>el.clientHeight/3||72;
+  const draw=()=>{const h=ih(),base=Math.round(pos);
+    items.forEach((it,k)=>{const i=base+k-VIS,d=i-pos;
+      it.textContent=fmt(md(i));
+      it.style.transform=`translateY(${(d+1)*h}px) scale(${1+.3*Math.max(0,1-Math.abs(d))})`;
+      it.classList.toggle('sel',Math.abs(d)<.5)});
+    const t=md(pos);if(t!==tick){tick=t;try{drag&&navigator.vibrate&&navigator.vibrate(3)}catch(e){}}};
+  const commit=v=>{v=md(v);if(v!==el._val){el._val=v;onChange(v)}};
+  const animTo=(target,dur)=>{cancelAnimationFrame(el._raf);target=Math.round(target);commit(target);
+    const from=pos,st=performance.now();
+    const step=now=>{const p=Math.min(1,(now-st)/dur);pos=from+(target-from)*(1-Math.pow(1-p,3));draw();
+      if(p<1)el._raf=requestAnimationFrame(step);else{pos=md(target);draw()}};
+    el._raf=requestAnimationFrame(step)};
+  el.onpointerdown=e=>{cancelAnimationFrame(el._raf);drag={y:e.clientY,y0:e.clientY,t:performance.now(),v:0,moved:false};try{el.setPointerCapture(e.pointerId)}catch(x){}};
+  el.onpointermove=e=>{if(!drag)return;const dy=e.clientY-drag.y,now=performance.now(),dt=Math.max(1,now-drag.t);
+    drag.v=.7*(dy/dt)+.3*drag.v;drag.y=e.clientY;drag.t=now;if(Math.abs(e.clientY-drag.y0)>6)drag.moved=true;
+    pos-=dy/ih();draw()};
+  const end=(e,cancel)=>{if(!drag)return;const d=drag;drag=null;
+    if(!d.moved){if(cancel)return animTo(pos,150);const r=el.getBoundingClientRect();animTo(Math.round(pos)+Math.floor((e.clientY-r.top)/ih())-1,220);return}
+    const v=performance.now()-d.t>90?0:d.v; // parou antes de soltar = sem embalo
+    animTo(pos-v*260/ih(),Math.min(900,260+Math.abs(v)*350))};
+  el.onpointerup=e=>end(e);el.onpointercancel=e=>end(e,true);
+  el.onwheel=e=>{e.preventDefault();animTo(Math.round(pos)+(e.deltaY>0?1:-1),160)};
+  el._draw=draw;draw();requestAnimationFrame(draw);
 }
+window.addEventListener('resize',()=>{['#colH','#colM'].forEach(k=>{const c=$(k);c&&c._draw&&c._draw()})});
 function renderEditor(light){
   const t=nextRegular(Object.assign({},draft,isOnce(draft)?{onceAt:computeOnce(draft.h,draft.m)}:{}));
   $('#eta').textContent=t?'Toca em '+fmtLeft(t-Date.now())+' · '+relDay(new Date(t)):'Nenhum dia futuro marcado';
@@ -596,6 +650,7 @@ document.querySelectorAll('#editor [data-dlg]').forEach(r=>r.onclick=e=>{
 });
 $('#cancelBtn').onclick=()=>go('home');
 $('#saveBtn').onclick=()=>{
+  draft.h=$('#colH')._val;draft.m=$('#colM')._val; // sempre o número que está no meio da roleta
   draft.label=$('#lbl').value.trim();draft.enabled=true;
   const today=ymd(new Date());draft.dates=draft.dates.filter(d=>d>=today);
   if(isOnce(draft))draft.onceAt=computeOnce(draft.h,draft.m);else delete draft.onceAt;
@@ -658,7 +713,7 @@ $('#setBtn').onclick=()=>{
   ${NATIVE?'':`<button class="btn" id="setNotif" ${np!=='default'?'disabled':''}>${nTxt}</button>`}
   <button class="btn pri" id="setTest">Testar alarme agora</button>
   <button class="btn" id="setLook">Aparência e cores</button>
-  ${NATIVE?`<button class="btn" id="setApp">Permissões do app</button><p class="note"><b>Como funciona:</b><br>O alarme usa o mesmo sistema do relógio do Android: toca com o app fechado, a tela bloqueada e no silencioso.<br>• O <b>teste</b> toca em 10 segundos: bloqueie a tela para ver.<br>• Deixe os itens da tela inicial todos liberados (aparece “Tudo pronto ✓”).<br>• Samsung: Configurações › Bateria › Limites de uso em segundo plano: o Combo Alarme não pode estar em “Apps em suspensão”.<br>• Só não toca com o celular desligado ou sem bateria.</p>`:`<p class="note"><b>Para o alarme tocar com certeza:</b><br>• Instale o app na tela inicial (menu do Chrome → “Instalar app”).<br>• À noite, deixe o app <b>aberto</b>, com o <b>Modo plantão</b> ligado e o celular no carregador.<br>• Volume de mídia alto e sem modo “não perturbe” bloqueando o Chrome.<br>• Se o app for fechado ou o celular apagar a tela por muito tempo, o Android pode pausar o app e o alarme atrasar ou não tocar.</p>`}`,
+  ${NATIVE?`<button class="btn" id="setApp">Permissões do app</button><p class="note"><b>Como funciona:</b><br>O alarme usa o mesmo sistema do relógio do Android: toca com o app fechado, a tela bloqueada e no silencioso.<br>• O <b>teste</b> toca em 10 segundos: bloqueie a tela para ver.<br>• Deixe os itens da tela inicial todos liberados (aparece “Tudo pronto ✓”).<br>• Samsung: Configurações › Bateria › Limites de uso em segundo plano: o Combo Alarme não pode estar em “Apps em suspensão”.<br>• Só não toca com o celular desligado ou sem bateria.</p>`:`<p class="note"><b>Para o alarme tocar com certeza:</b><br>• Instale o app na tela inicial (menu do Chrome → “Instalar app”).<br>• À noite, deixe o app <b>aberto</b> e o celular no carregador.<br>• Volume de mídia alto e sem modo “não perturbe” bloqueando o Chrome.<br>• Se o app for fechado ou o celular apagar a tela por muito tempo, o Android pode pausar o app e o alarme atrasar ou não tocar.</p>`}`,
   m=>{const v=m.querySelector('#setName').value.trim();if(!v){toast('O nome não pode ficar vazio');return false}S.name=v;save();renderHome()},
   m=>{
     m.querySelector('#setLook').onclick=()=>{m.classList.remove('open');openAppearance()};
@@ -748,7 +803,7 @@ function tick(){
 /* ========= tela ligada (Wake Lock) ========= */
 let wl=null;
 async function applyWake(){
-  try{const want=S.settings.keepAwake||!!ringing;
+  try{const want=!!ringing;
     if(want&&!wl&&'wakeLock' in navigator&&!document.hidden){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}
     else if(!want&&wl){await wl.release();wl=null}}catch(e){}
 }
@@ -763,7 +818,7 @@ window.handleBack=()=>{const m=$('#modal');if(m.classList.contains('open')){m._c
 window.onNativeResume=()=>{if(!S.name)return;prune();syncNative();if(cur==='home'&&!ringing)renderHome()};
 
 /* ========= início ========= */
-applyTheme();
+applyTheme();renderBrand();
 prune();
 if(!S.name){show('onboard');cur='onboard';setTimeout(()=>$('#obName').focus(),300)}else go('home');
 if(NATIVE)syncNative();else applyWake();

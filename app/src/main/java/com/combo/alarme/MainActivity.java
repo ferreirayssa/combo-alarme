@@ -4,6 +4,7 @@ import android.Manifest;
 import android.app.Activity;
 import android.app.AlarmManager;
 import android.app.NotificationManager;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -105,6 +106,12 @@ public class MainActivity extends Activity {
         getWindow().getDecorView().setSystemUiVisibility(light ? (f | lf) : (f & ~lf));
     }
 
+    static final String[] LOGOS = {"original", "noite", "aurora", "rosa", "sol", "floresta", "preto", "claro"};
+
+    private ComponentName logoComp(String k) {
+        return new ComponentName(getPackageName(), "com.combo.alarme.Logo" + Character.toUpperCase(k.charAt(0)) + k.substring(1));
+    }
+
     private void notifyWeb() {
         if (wv != null) wv.evaluateJavascript("window.onNativeResume&&onNativeResume()", null);
     }
@@ -138,6 +145,35 @@ public class MainActivity extends Activity {
         public void setBars(String hex, boolean light) {
             AlarmStore.prefs(MainActivity.this).edit().putString("barColor", hex).putBoolean("barLight", light).apply();
             runOnUiThread(() -> applyBars(hex, light));
+        }
+
+        /** Troca o ícone do app na tela do celular: liga só o atalho (activity-alias) da logo escolhida. */
+        @JavascriptInterface
+        public boolean setLogo(String key) {
+            String want = null;
+            for (String k : LOGOS) if (k.equals(key)) want = k;
+            if (want == null) return false;
+            PackageManager pm = getPackageManager();
+            try {
+                // Liga o novo antes de desligar os outros, para o app nunca ficar sem ícone
+                pm.setComponentEnabledSetting(logoComp(want), PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP);
+                for (String k : LOGOS) if (!k.equals(want))
+                    pm.setComponentEnabledSetting(logoComp(k), PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public String getLogo() {
+            PackageManager pm = getPackageManager();
+            // "original" vem ligado de fábrica (estado DEFAULT); os outros só contam se foram ligados
+            for (String k : LOGOS) {
+                if ("original".equals(k)) continue;
+                if (pm.getComponentEnabledSetting(logoComp(k)) == PackageManager.COMPONENT_ENABLED_STATE_ENABLED) return k;
+            }
+            return "original";
         }
 
         @JavascriptInterface
