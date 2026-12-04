@@ -183,9 +183,6 @@ public class AlarmService extends Service {
             case "marimba": return R.raw.marimba;
             case "digital": return R.raw.digital;
             case "antigo": return R.raw.antigo;
-            case "bipe": return R.raw.bipe;
-            case "alerta": return R.raw.alerta;
-            case "campainha": return R.raw.campainha;
             default: return R.raw.classico;
         }
     }
