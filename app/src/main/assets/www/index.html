@@ -234,6 +234,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .upd .rel span{font-size:12px;color:var(--sub);margin-left:6px}
 .upd .rel ul{margin:6px 0 0 18px;color:var(--sub);font-size:13.5px;line-height:1.5}
 .upd .btn{margin-top:14px}
+.upd .btn:not(.pri){background:var(--card);box-shadow:inset 0 0 0 1px var(--line2)}
 /* telas pequenas / baixas */
 @media (max-width:360px){.wd{padding:8px 10px 14px}.row{padding:14px 16px 14px 18px}.row b{font-size:16px}.sumrow{padding:12px 10px 4px 18px}.lblin{margin:8px 18px 14px;width:calc(100% - 36px)}.acard{padding:14px 14px 14px 18px}.cal{padding:10px 6px 12px}.cd{font-size:14px}.swt{width:40px;height:40px}}
 @media (max-height:640px){.wheel-wrap{margin-top:12px}.ring{padding-top:calc(28px + env(safe-area-inset-top))}.xbtn{width:76px;height:76px}.xhint{margin-bottom:12px}}
@@ -756,7 +757,7 @@ $('#setBtn').onclick=()=>{
 
 /* ========= atualizações (Releases do GitHub, só no APK) ========= */
 const CAN_UPD=NATIVE&&!!(window.Android&&Android.checkUpdate);
-let UPD=null,updBusy=null; // UPD: última resposta; updBusy: texto do botão enquanto baixa
+let UPD=null,updBusy=null,updFail=null; // UPD: última resposta; updBusy: texto do botão enquanto baixa
 function checkUpdate(){if(!CAN_UPD)return;if(UPD&&UPD.type==='error')UPD=null;renderUpd();try{Android.checkUpdate()}catch(e){}}
 window.onUpdate=json=>{let ev;try{ev=JSON.parse(json)}catch(e){return}
   if(ev.type==='info'){UPD=ev;updBusy=null;$('#setBtn').classList.toggle('badge',!!ev.newer.length)}
@@ -765,7 +766,8 @@ window.onUpdate=json=>{let ev;try{ev=JSON.parse(json)}catch(e){return}
   else if(ev.type==='perm'){updBusy=null;toast('Ative "Permitir desta fonte" para o Combo Alarme e toque em Atualizar de novo',5500)}
   else if(ev.type==='error'){updBusy=null;
     if(ev.msg==='offline')UPD={type:'error'};
-    else toast({download:'Não consegui baixar. Confira a internet e tente de novo.',cancelado:'Atualização cancelada.',assinatura:'O Android recusou: o app instalado foi assinado com outra chave. Desinstale e instale pelo GitHub.',instalar:'O Android não conseguiu instalar a atualização.'}[ev.msg]||'Erro ao atualizar',5000)}
+    else{const why={download:'Não consegui baixar. Confira a internet.',cancelado:'O Android cancelou a instalação (geralmente o Play Protect ou o Bloqueio automático da Samsung).',bloqueado:'O Android bloqueou a instalação (Play Protect ou Bloqueio automático da Samsung).',assinatura:'O Android recusou: o app instalado foi assinado com outra chave.',instalar:'O Android não conseguiu instalar a atualização.'}[ev.msg]||'Erro ao atualizar.';
+      updFail=why+(ev.detail?' ('+ev.detail+')':'');toast(why,5000)}}
   renderUpd()};
 function relNotes(t){const ls=String(t||'').split(/\r?\n/).map(l=>l.replace(/^\s*[-*]\s*/,'').trim()).filter(l=>l&&!/^#|Full Changelog|^Co-Authored/i.test(l)).slice(0,8);
   return ls.length?'<ul>'+ls.map(l=>`<li>${esc(l)}</li>`).join('')+'</ul>':'<ul><li>Melhorias e correções</li></ul>'}
@@ -777,11 +779,13 @@ function renderUpd(){const box=$('#updBox');if(!box)return;
   else if(!UPD.newer.length)h+='<div class="us">Você está na versão mais nova ✓</div>';
   else{h+=`<div class="us new">Nova versão ${esc(UPD.latest)} disponível</div>`;
     h+=UPD.newer.sort((a,b)=>b.n-a.n).slice(0,5).map(r=>`<div class="rel"><b>${esc(r.name)}</b>${r.date?`<span>${new Date(r.date).toLocaleDateString('pt-BR')}</span>`:''}${relNotes(r.notes)}</div>`).join('');
-    h+=`<button class="btn pri" data-upd="go" ${updBusy?'disabled':''}>${esc(updBusy||'Atualizar')}</button>`}
+    h+=`<button class="btn pri" data-upd="go" ${updBusy?'disabled':''}>${esc(updBusy||(updFail?'Tentar de novo':'Atualizar'))}</button>`;
+    if(updFail)h+=`<p class="note">${esc(updFail)}<br>Se continuar, baixe pelo navegador e toque na notificação do download para instalar.</p><button class="btn" data-upd="web">Baixar pelo navegador</button>`}
   box.innerHTML=h;
   box.onclick=e=>{const b=e.target.closest('[data-upd]');if(!b||b.disabled)return;
     if(b.dataset.upd==='check')checkUpdate();
-    else if(UPD&&UPD.apk){updBusy='Baixando…';renderUpd();try{Android.installUpdate(UPD.apk)}catch(x){updBusy=null;renderUpd()}}}}
+    else if(b.dataset.upd==='web'){let ok=false;try{ok=Android.openInBrowser(UPD.apk)}catch(x){}if(!ok)toast('Não consegui abrir o navegador.')}
+    else if(UPD&&UPD.apk){updBusy='Baixando…';updFail=null;renderUpd();try{Android.installUpdate(UPD.apk)}catch(x){updBusy=null;renderUpd()}}}}
 
 /* ========= tela do alarme ========= */
 let ringing=null,ringClock=null;

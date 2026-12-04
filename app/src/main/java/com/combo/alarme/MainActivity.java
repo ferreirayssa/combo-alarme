@@ -259,6 +259,11 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public boolean openInBrowser(String url) {
+            return Updater.openInBrowser(MainActivity.this, url);
+        }
+
+        @JavascriptInterface
         public void previewTone(String tone) {
             runOnUiThread(() -> playPreview(tone));
         }

@@ -55,8 +55,21 @@ final class Updater {
         if (a != null) a.runOnUiThread(() -> a.js("window.onUpdate&&onUpdate(" + JSONObject.quote(o.toString()) + ")"));
     }
 
-    static void error(String msg) {
-        try { emit(new JSONObject().put("type", "error").put("msg", msg)); } catch (Exception ignored) { }
+    static void error(String msg) { error(msg, null); }
+
+    /** detail: o motivo que o instalador do Android informou (EXTRA_STATUS_MESSAGE). */
+    static void error(String msg, String detail) {
+        try { emit(new JSONObject().put("type", "error").put("msg", msg).put("detail", detail == null ? "" : detail)); }
+        catch (Exception ignored) { }
+    }
+
+    /** Plano B: baixar o APK pelo navegador e instalar pela notificação (só links do GitHub). */
+    static boolean openInBrowser(Context c, String url) {
+        if (url == null || !url.startsWith("https://github.com/")) return false;
+        try {
+            c.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            return true;
+        } catch (Exception e) { return false; }
     }
 
     private static HttpURLConnection open(String url) throws Exception {
