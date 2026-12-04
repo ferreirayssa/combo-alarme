@@ -566,8 +566,9 @@ function renderChecklist(){
   let st={};try{st=JSON.parse(Android.status())}catch(e){}
   const items=[['notif','Notificações','Para o alarme aparecer'],['full','Alarme em tela cheia','Abre por cima da tela de bloqueio'],['exact','Alarme no horário exato','Permissão de alarmes e lembretes'],['battery','Bateria sem restrição','Para o Android nunca pausar o app']];
   const pend=items.filter(([k])=>st[k]===false);
-  $('#info').innerHTML=!pend.length
-    ?'<div class="row" style="border-top:0"><div class="rt"><b>Tudo pronto ✓</b><small>O alarme toca mesmo com o app fechado</small></div></div>'
+  // Com tudo liberado o cartão some: só aparece quando falta alguma permissão
+  $('#info').hidden=!pend.length;
+  $('#info').innerHTML=!pend.length?''
     :'<div class="row" style="border-top:0"><div class="rt"><b>Falta liberar '+pend.length+(pend.length>1?' itens':' item')+'</b><small style="color:var(--sub)">Toque em cada um e permita</small></div></div>'+pend.map(([k,t,d])=>`<button class="row" data-set="${k}"><div class="rt"><b>${t}</b><small>${d} · toque para liberar</small></div></button>`).join('');
 }
 $('#info').addEventListener('click',e=>{const b=e.target.closest('[data-set]');if(b&&NATIVE)Android.openSetting(b.dataset.set)});
@@ -742,7 +743,7 @@ $('#setBtn').onclick=()=>{
   <button class="btn pri" id="setTest">Testar alarme agora</button>
   <button class="btn" id="setLook">Aparência e cores</button>
   ${CAN_UPD?'<h4>Atualizações</h4><div class="upd" id="updBox"></div>':''}
-  ${NATIVE?`<button class="btn" id="setApp">Permissões do app</button><p class="note"><b>Como funciona:</b><br>O alarme usa o mesmo sistema do relógio do Android: toca com o app fechado, a tela bloqueada e no silencioso.<br>• O <b>teste</b> toca em 10 segundos: bloqueie a tela para ver.<br>• Deixe os itens da tela inicial todos liberados (aparece “Tudo pronto ✓”).<br>• Samsung: Configurações › Bateria › Limites de uso em segundo plano: o Combo Alarme não pode estar em “Apps em suspensão”.<br>• Só não toca com o celular desligado ou sem bateria.</p>`:`<p class="note"><b>Para o alarme tocar com certeza:</b><br>• Instale o app na tela inicial (menu do Chrome → “Instalar app”).<br>• À noite, deixe o app <b>aberto</b> e o celular no carregador.<br>• Volume de mídia alto e sem modo “não perturbe” bloqueando o Chrome.<br>• Se o app for fechado ou o celular apagar a tela por muito tempo, o Android pode pausar o app e o alarme atrasar ou não tocar.</p>`}`,
+  ${NATIVE?`<button class="btn" id="setApp">Permissões do app</button><p class="note"><b>Como funciona:</b><br>O alarme usa o mesmo sistema do relógio do Android: toca com o app fechado, a tela bloqueada e no silencioso.<br>• O <b>teste</b> toca em 10 segundos: bloqueie a tela para ver.<br>• Libere os itens que aparecem na tela inicial: quando está tudo certo, o aviso some.<br>• Samsung: Configurações › Bateria › Limites de uso em segundo plano: o Combo Alarme não pode estar em “Apps em suspensão”.<br>• Só não toca com o celular desligado ou sem bateria.</p>`:`<p class="note"><b>Para o alarme tocar com certeza:</b><br>• Instale o app na tela inicial (menu do Chrome → “Instalar app”).<br>• À noite, deixe o app <b>aberto</b> e o celular no carregador.<br>• Volume de mídia alto e sem modo “não perturbe” bloqueando o Chrome.<br>• Se o app for fechado ou o celular apagar a tela por muito tempo, o Android pode pausar o app e o alarme atrasar ou não tocar.</p>`}`,
   m=>{const v=m.querySelector('#setName').value.trim();if(!v){toast('O nome não pode ficar vazio');return false}S.name=v;save();renderHome()},
   m=>{
     m.querySelector('#setLook').onclick=()=>{m.classList.remove('open');openAppearance()};

@@ -21,7 +21,7 @@ No relógio comum você precisa ficar ligando e desligando alarmes a cada semana
 
 1. Abra a aba **[Releases](../../releases)** no celular e baixe o `ComboAlarme.apk` mais recente.
 2. Toque no arquivo e permita instalar apps desta fonte. Se o Play Protect avisar, toque em "Instalar mesmo assim" (normal para apps fora da Play Store).
-3. Abra o app, digite seu nome e libere os itens que aparecem na tela inicial até ficar **"Tudo pronto ✓"**.
+3. Abra o app, digite seu nome e libere os itens que aparecem na tela inicial (o aviso some quando está tudo liberado).
 4. Na engrenagem, use **Testar alarme agora** e bloqueie a tela: em 10 segundos o alarme aparece.
 
 **Samsung:** em Configurações › Bateria › Limites de uso em segundo plano, confirme que o Combo Alarme **não** está em "Apps em suspensão".
