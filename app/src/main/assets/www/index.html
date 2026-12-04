@@ -766,7 +766,7 @@ window.onUpdate=json=>{let ev;try{ev=JSON.parse(json)}catch(e){return}
   else if(ev.type==='installing'){updBusy='Confirme na janela do Android…';toast('Confirme a instalação na janela do Android',4000)}
   else if(ev.type==='perm'){updBusy=null;toast('Ative "Permitir desta fonte" para o Combo Alarme e toque em Atualizar de novo',5500)}
   else if(ev.type==='error'){updBusy=null;
-    if(ev.msg==='offline')UPD={type:'error'};
+    if(['offline','limite','falha'].includes(ev.msg))UPD={type:'error',msg:ev.msg,detail:ev.detail}; // erros da busca
     else{const why={download:'Não consegui baixar. Confira a internet.',cancelado:'O Android cancelou a instalação (geralmente o Play Protect ou o Bloqueio automático da Samsung).',bloqueado:'O Android bloqueou a instalação (Play Protect ou Bloqueio automático da Samsung).',assinatura:'O Android recusou: o app instalado foi assinado com outra chave.',instalar:'O Android não conseguiu instalar a atualização.'}[ev.msg]||'Erro ao atualizar.';
       updFail=why+(ev.detail?' ('+ev.detail+')':'');toast(why,5000)}}
   renderUpd()};
@@ -776,7 +776,7 @@ function renderUpd(){const box=$('#updBox');if(!box)return;
   let ver='';try{ver=Android.appVersion()}catch(e){}
   let h=`<div class="ut">Versão instalada: ${esc(ver)}</div>`;
   if(!UPD)h+='<div class="us">Procurando atualizações…</div>';
-  else if(UPD.type==='error')h+='<div class="us">Sem internet para procurar atualizações</div><button class="btn" data-upd="check">Tentar de novo</button>';
+  else if(UPD.type==='error')h+=`<div class="us">${UPD.msg==='offline'?'Sem internet para procurar atualizações':UPD.msg==='limite'?'O GitHub está ocupado agora. Tente de novo em alguns minutos.':'Não consegui procurar atualizações'}</div>${UPD.detail?`<p class="note">Detalhe: ${esc(UPD.detail)}</p>`:''}<button class="btn" data-upd="check">Tentar de novo</button>`;
   else if(!UPD.newer.length)h+='<div class="us">Você está na versão mais nova ✓</div>';
   else{h+=`<div class="us new">Nova versão ${esc(UPD.latest)} disponível</div>`;
     h+=UPD.newer.sort((a,b)=>b.n-a.n).slice(0,5).map(r=>`<div class="rel"><b>${esc(r.name)}</b>${r.date?`<span>${new Date(r.date).toLocaleDateString('pt-BR')}</span>`:''}${relNotes(r.notes)}</div>`).join('');

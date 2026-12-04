@@ -26,6 +26,7 @@ import java.net.URL;
  */
 final class Updater {
     static final String RELEASES = "https://api.github.com/repos/ferreirayssa/combo-alarme/releases?per_page=20";
+    static final String VERSION_JSON = "https://github.com/ferreirayssa/combo-alarme/releases/latest/download/version.json";
 
     static WeakReference<MainActivity> act = new WeakReference<>(null);
     static volatile boolean busy;
@@ -86,46 +87,76 @@ final class Updater {
     static void check(MainActivity a) {
         act = new WeakReference<>(a);
         new Thread(() -> {
+            long cur = currentCode(a);
             try {
-                HttpURLConnection c = open(RELEASES);
-                if (c.getResponseCode() != 200) throw new Exception("HTTP " + c.getResponseCode());
-                ByteArrayOutputStream buf = new ByteArrayOutputStream();
-                try (InputStream in = c.getInputStream()) {
-                    byte[] b = new byte[16384];
-                    for (int n; (n = in.read(b)) > 0; ) buf.write(b, 0, n);
-                }
-                JSONArray rel = new JSONArray(buf.toString("UTF-8"));
-                long cur = currentCode(a), best = 0;
-                String apk = null, bestName = null;
                 JSONArray newer = new JSONArray();
-                for (int i = 0; i < rel.length(); i++) {
-                    JSONObject r = rel.getJSONObject(i);
-                    if (r.optBoolean("draft") || r.optBoolean("prerelease")) continue;
-                    long n = tagNumber(r.optString("tag_name"));
-                    if (n <= cur) continue;
-                    String url = null;
-                    JSONArray as = r.optJSONArray("assets");
-                    if (as != null) for (int j = 0; j < as.length(); j++) {
-                        String u = as.getJSONObject(j).optString("browser_download_url");
-                        if (u.endsWith(".apk")) url = u;
+                String apk = null, latest = null;
+                long best = 0;
+                // 1) version.json da última Release: link comum do GitHub, sem o limite de 60 consultas/hora da API
+                String vj = null;
+                try { vj = get(VERSION_JSON); } catch (HttpError e) { if (e.code != 404) throw e; }
+                if (vj != null) {
+                    JSONObject v = new JSONObject(vj);
+                    JSONArray rel = v.optJSONArray("releases");
+                    if (rel != null) for (int i = 0; i < rel.length(); i++) {
+                        JSONObject r = rel.getJSONObject(i);
+                        long n = r.optLong("n");
+                        if (n > cur) newer.put(r);
                     }
-                    if (url == null) continue;
-                    newer.put(new JSONObject()
-                            .put("n", n)
-                            .put("name", r.optString("name", r.optString("tag_name")))
-                            .put("notes", r.optString("body", ""))
-                            .put("date", r.optString("published_at", "")));
-                    if (n > best) { best = n; apk = url; bestName = r.optString("tag_name").replaceFirst("^v", ""); }
+                    JSONObject l = v.optJSONObject("latest");
+                    if (l != null && l.optLong("n") > cur) { best = l.optLong("n"); apk = l.optString("apk"); latest = "1.0." + best; }
+                } else {
+                    // 2) Releases antigas sem version.json: usa a API
+                    JSONArray rel = new JSONArray(get(RELEASES));
+                    for (int i = 0; i < rel.length(); i++) {
+                        JSONObject r = rel.getJSONObject(i);
+                        if (r.optBoolean("draft") || r.optBoolean("prerelease")) continue;
+                        long n = tagNumber(r.optString("tag_name"));
+                        if (n <= cur) continue;
+                        String url = null;
+                        JSONArray as = r.optJSONArray("assets");
+                        if (as != null) for (int j = 0; j < as.length(); j++) {
+                            String u = as.getJSONObject(j).optString("browser_download_url");
+                            if (u.endsWith(".apk")) url = u;
+                        }
+                        if (url == null) continue;
+                        newer.put(new JSONObject().put("n", n)
+                                .put("name", r.optString("name", r.optString("tag_name")))
+                                .put("notes", r.optString("body", ""))
+                                .put("date", r.optString("published_at", "")));
+                        if (n > best) { best = n; apk = url; latest = r.optString("tag_name").replaceFirst("^v", ""); }
+                    }
                 }
                 emit(new JSONObject().put("type", "info")
                         .put("current", currentName(a)).put("currentCode", cur)
-                        .put("latest", bestName == null ? JSONObject.NULL : bestName)
+                        .put("latest", latest == null ? JSONObject.NULL : latest)
                         .put("apk", apk == null ? JSONObject.NULL : apk)
                         .put("newer", newer));
+            } catch (HttpError e) {
+                error(e.code == 403 || e.code == 429 ? "limite" : "falha", "HTTP " + e.code);
+            } catch (java.net.UnknownHostException | java.net.ConnectException | java.net.SocketTimeoutException e) {
+                error("offline", e.getClass().getSimpleName());
             } catch (Exception e) {
-                error("offline");
+                error("falha", e.getClass().getSimpleName() + (e.getMessage() == null ? "" : ": " + e.getMessage()));
             }
         }).start();
+    }
+
+    static final class HttpError extends Exception {
+        final int code;
+        HttpError(int code) { super("HTTP " + code); this.code = code; }
+    }
+
+    private static String get(String url) throws Exception {
+        HttpURLConnection c = open(url);
+        int code = c.getResponseCode();
+        if (code != 200) throw new HttpError(code);
+        ByteArrayOutputStream buf = new ByteArrayOutputStream();
+        try (InputStream in = c.getInputStream()) {
+            byte[] b = new byte[16384];
+            for (int n; (n = in.read(b)) > 0; ) buf.write(b, 0, n);
+        }
+        return buf.toString("UTF-8");
     }
 
     /** Baixa o APK direto para o instalador do Android (sem precisar de FileProvider). */

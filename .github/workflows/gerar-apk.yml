@@ -72,6 +72,19 @@ jobs:
           [ -s notas.md ] || echo "- Melhorias e correções" > notas.md
           cat notas.md
 
+      # Lido pelo app em Configurações › Atualizações, pelo link .../releases/latest/download/version.json
+      # (link comum do GitHub, sem o limite de 60 consultas por hora da API)
+      - name: Arquivo de versão para o app
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          N: ${{ github.run_number }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh api "repos/$REPO/releases?per_page=15" > anteriores.json || echo '[]' > anteriores.json
+          python3 .github/scripts/version_json.py "$N" "$REPO" notas.md anteriores.json > version.json
+          head -c 600 version.json
+
       # Pull requests de outras pessoas só compilam; não publicam em Releases
       - name: Publicar em Releases
         if: github.event_name != 'pull_request'
@@ -79,5 +92,7 @@ jobs:
         with:
           tag_name: v1.0.${{ github.run_number }}
           name: Combo Alarme 1.0.${{ github.run_number }}
-          files: ComboAlarme.apk
+          files: |
+            ComboAlarme.apk
+            version.json
           body_path: notas.md
