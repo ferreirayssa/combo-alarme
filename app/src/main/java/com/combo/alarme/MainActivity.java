@@ -44,6 +44,7 @@ public class MainActivity extends Activity {
         super.onCreate(b);
         wv = new WebView(this);
         setContentView(wv);
+        wv.setOverScrollMode(android.view.View.OVER_SCROLL_NEVER); // sem o efeito elástico, que arrasta os botões fixos junto
         // Usa as cores do último tema escolhido, para não piscar preto no tema claro
         applyBars(AlarmStore.prefs(this).getString("barColor", "#0e0e11"),
                 AlarmStore.prefs(this).getBoolean("barLight", false));

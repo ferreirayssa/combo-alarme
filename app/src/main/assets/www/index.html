@@ -31,9 +31,9 @@ html,body{height:100%;background:var(--bg);color:var(--txt);font-family:"Samsung
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 button:disabled{cursor:default}
 input{font:inherit;-webkit-user-select:text;user-select:text}
-.screen{position:fixed;inset:0;margin:0 auto;width:100%;max-width:620px;display:none;flex-direction:column;overflow-y:auto;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.screen{position:fixed;inset:0;margin:0 auto;width:100%;max-width:620px;display:none;flex-direction:column;overflow-y:auto;overscroll-behavior:none;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 .screen.active{display:flex;animation:fade .22s ease}
-@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
 #ring{max-width:none}
 #ring.active{animation:none}
 svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -75,8 +75,9 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .empty .ico svg{width:30px;height:30px}
 .empty b{color:var(--txt)}
 .info{background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:var(--r);margin:0 14px 18px;overflow:hidden}
-.fab{position:fixed;right:max(18px,calc(50% - 310px + 22px));bottom:calc(24px + env(safe-area-inset-bottom));height:60px;padding:0 24px 0 20px;border-radius:20px;background:var(--acc);color:var(--acc-ink);display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px;box-shadow:0 8px 24px var(--acc-glow);transition:transform .1s}
-.fab:active{transform:scale(.95)}
+.fab{position:fixed;right:max(18px,calc(50% - 310px + 22px));bottom:calc(24px + env(safe-area-inset-bottom));height:60px;padding:0 24px 0 20px;border-radius:20px;background:var(--acc);color:var(--acc-ink);display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px;box-shadow:0 8px 24px var(--acc-glow);transition:opacity .1s}
+.fab:active{opacity:.85}
+#home:not(.active)~.fab{display:none}
 .fab svg{width:24px;height:24px;stroke-width:2.6}
 
 /* switch */
@@ -86,7 +87,11 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .sw.on::after{left:24px;top:4px;width:24px;height:24px;background:var(--acc-ink)}
 
 /* editor */
-#editor{padding-bottom:0}
+#editor{padding-bottom:0;overflow:hidden}
+#editor>*{flex:none}
+#editor>.edscroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:none;padding-bottom:12px}
+/* com o teclado aberto sobra pouca altura: some o relógio para o nome ficar visível */
+@media (max-height:480px){#editor.typing .wheel-wrap,#editor.typing .eta{display:none}#editor:not(.typing){overflow-y:auto}#editor:not(.typing)>.edscroll{flex:none;overflow:visible}}
 .wheel-wrap{position:relative;isolation:isolate;display:flex;justify-content:center;align-items:center;margin:26px 16px 8px}
 .wheel-wrap::before{content:"";position:absolute;left:8%;right:8%;top:50%;height:var(--IH);transform:translateY(-50%);background:var(--card);border:1px solid var(--line);border-radius:20px;z-index:-1}
 .col{position:relative;height:calc(var(--IH)*3);width:clamp(88px,30vw,118px);overflow:hidden;touch-action:none;cursor:grab;-webkit-mask-image:linear-gradient(transparent,#000 28%,#000 72%,transparent);mask-image:linear-gradient(transparent,#000 28%,#000 72%,transparent)}
@@ -149,7 +154,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .phone .ps{position:absolute;bottom:16px;background:var(--acc);color:var(--acc-ink);border-radius:20px;font-size:8px;padding:6px 14px;font-weight:700}
 .del[hidden]{display:none}
 .del{display:block;width:calc(100% - 48px);margin:12px 24px 14px;padding:14px;border-radius:30px;color:var(--red);background:var(--red-soft);font-size:15.5px;font-weight:600}
-.bar{position:sticky;bottom:0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));display:flex;gap:10px;background:linear-gradient(transparent,var(--bg) 30%);margin-top:auto}
+.bar{padding:10px 16px calc(16px + env(safe-area-inset-bottom));display:flex;gap:10px;margin-top:auto}
 .bbtn{flex:1;height:54px;border-radius:28px;font-size:17px;font-weight:600;background:var(--card2);transition:transform .1s}
 .bbtn:active{transform:scale(.97)}
 .bbtn.pri{background:var(--acc);color:var(--acc-ink);box-shadow:0 6px 20px var(--acc-glow)}
@@ -175,9 +180,10 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 
 /* diálogos (folha que sobe de baixo) */
 .modal{position:fixed;inset:0;background:var(--scrim);display:none;align-items:flex-end;justify-content:center;z-index:50}
+body:has(.modal.open) :is(.screen,.edscroll){overflow:hidden!important}
 .modal.open{display:flex;animation:fadein .18s ease}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
-.dlg{position:relative;background:var(--card);border-radius:28px 28px 0 0;width:100%;max-width:520px;padding:26px 22px calc(12px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto;animation:up .24s cubic-bezier(.2,.8,.2,1)}
+.dlg{position:relative;background:var(--card);border-radius:28px 28px 0 0;width:100%;max-width:520px;padding:26px 22px calc(12px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto;overscroll-behavior:contain;animation:up .24s cubic-bezier(.2,.8,.2,1)}
 .dlg::before{content:"";position:absolute;top:9px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:var(--line2)}
 @keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
 .dlg h3{font-size:21px;font-weight:600;letter-spacing:-.3px;margin-bottom:12px}
@@ -281,13 +287,14 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
   </div>
   <div class="sec" id="secTitle">Alarmes</div>
   <div class="list" id="list"></div>
-  <button class="fab" id="addBtn" aria-label="Novo alarme"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Novo</button>
 </section>
+<button class="fab" id="addBtn" aria-label="Novo alarme"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Novo</button>
 
 <!-- Editor -->
 <section id="editor" class="screen">
   <div class="wheel-wrap"><div class="col" id="colH"></div><div class="colon">:</div><div class="col" id="colM"></div></div>
   <div class="eta" id="eta"></div>
+  <div class="edscroll" id="edScroll">
   <div class="sheet when">
     <div class="seg modes" id="modes"><button data-mode="once">Uma vez</button><button data-mode="week">Semana</button><button data-mode="scale">Escala</button><button data-mode="dates">Dias</button></div>
     <div id="whenBody"></div>
@@ -300,6 +307,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
     <button class="row" data-dlg="bg"><div class="rt"><b>Plano de fundo</b><small id="bgSub"></small></div><span class="bgth" id="bgTh"></span></button>
   </div>
   <button class="del" id="delBtn">Excluir alarme</button>
+  </div>
   <div class="bar"><button id="cancelBtn" class="bbtn">Cancelar</button><button id="saveBtn" class="bbtn pri">Salvar</button></div>
 </section>
 
@@ -625,7 +633,7 @@ function openEditor(id){
   const n=new Date();calM=new Date(n.getFullYear(),n.getMonth(),1);
   if(draft.mode==='dates'&&draft.dates.length){const f=parseYmd(draft.dates[0]);calM=new Date(f.getFullYear(),f.getMonth(),1)}
   $('#lbl').value=draft.label;$('#delBtn').hidden=!a;
-  go('editor');$('#editor').scrollTop=0;
+  go('editor');$('#editor').scrollTop=$('#edScroll').scrollTop=0;
   makeWheel($('#colH'),24,draft.h,v=>{draft.h=v;renderEditor(true)},pad);
   makeWheel($('#colM'),60,draft.m,v=>{draft.m=v;renderEditor(true)},pad);
   renderEditor();
@@ -736,6 +744,9 @@ document.querySelectorAll('#editor [data-dlg]').forEach(r=>r.onclick=e=>{
   if(sw){const k=sw.dataset.sw;draft[k].on=!draft[k].on;renderEditor();return}
   openPicker(r.dataset.dlg);
 });
+$('#lbl').onfocus=()=>$('#editor').classList.add('typing');
+$('#lbl').onblur=()=>$('#editor').classList.remove('typing');
+window.addEventListener('resize',()=>{if(document.activeElement===$('#lbl'))$('#lbl').scrollIntoView({block:'center'})});
 $('#cancelBtn').onclick=()=>go('home');
 $('#saveBtn').onclick=()=>{
   draft.h=$('#colH')._val;draft.m=$('#colM')._val; // sempre o número que está no meio da roleta
