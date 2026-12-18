@@ -418,6 +418,20 @@ function daysSummary(a,draft){
 }
 /* ainda vai tocar alguma vez depois de "from"? */
 const hasFuture=(a,from)=>isOnce(a)?a.onceAt>from:!!a.scale||a.weekdays.length>0||a.dates.some(s=>{const d=parseYmd(s);d.setHours(a.h,a.m);return d.getTime()>from});
+/* outro alarme ligado que toca no mesmo horário e no mesmo dia -> {o, at} do primeiro encontro.
+   800 dias cobrem qualquer combinação de escala (ciclo de até 60 dias) com dias da semana. */
+function conflict(a){
+  const on=(x,d)=>isOnce(x)?!!x.onceAt&&ymd(new Date(x.onceAt))===ymd(d):matches(x,d);
+  const same=S.alarms.filter(o=>o.id!==a.id&&o.enabled&&o.h===a.h&&o.m===a.m);if(!same.length)return null;
+  const n=new Date();
+  for(let i=0;i<800;i++){const d=new Date(n.getFullYear(),n.getMonth(),n.getDate()+i,a.h,a.m);
+    if(d<=n||!on(a,d))continue;const o=same.find(x=>on(x,d));if(o)return{o,at:d}}
+  return null;
+}
+function warnConflict({o,at}){
+  const r=relDay(at);
+  dialog('Já existe um alarme neste horário',`<p class="note"><b>${esc(o.label||'Alarme')}</b> já toca às <b>${pad(o.h)}:${pad(o.m)}</b> (${esc(daysSummary(o))}).<br>Os dois tocariam juntos: ${esc(r)}.<br><br>Mude o horário ou os dias, ou desligue o outro alarme.</p>`,null,m=>{m.querySelector('[data-x]').remove();m.querySelector('[data-ok]').textContent='Entendi'});
+}
 function prune(){
   const t=ymd(new Date());
   for(const a of S.alarms){norm(a);a.dates=a.dates.filter(d=>d>=t);a.skip=a.skip.filter(d=>d>=t);if(['bipe','alerta','campainha'].includes(a.sound&&a.sound.tone))a.sound.tone='classico'; // sons removidos
@@ -608,6 +622,7 @@ $('#list').onclick=e=>{
   if(tg){const a=S.alarms.find(x=>x.id===tg.dataset.tg);if(!a)return;
     if(!a.enabled&&isOnce(a)&&a.mode==='once')a.onceAt=computeOnce(a.h,a.m);
     if(!a.enabled&&!hasFuture(a,Date.now())){openEditor(a.id);toast('Os dias deste alarme já passaram. Marque novos dias.',3500);return}
+    if(!a.enabled){const c=conflict(a);if(c){warnConflict(c);return}}
     a.enabled=!a.enabled;a.since=Date.now();if(!a.enabled){S.snoozes=S.snoozes.filter(s=>s.id!==a.id);if(NATIVE)Android.clearSnooze(a.id)}
     save();renderHome();if(a.enabled){const t=nextFire(a);if(t)toast('Vai tocar em '+fmtLeft(t-Date.now()))}return}
   const c=e.target.closest('.acard');if(c)openEditor(c.dataset.id);
@@ -758,6 +773,7 @@ $('#saveBtn').onclick=()=>{
   const today=ymd(new Date());draft.dates=draft.dates.filter(d=>d>=today);
   if(isOnce(draft))draft.onceAt=computeOnce(draft.h,draft.m);else delete draft.onceAt;
   draft.enabled=hasFuture(draft,Date.now());
+  const cf=draft.enabled&&conflict(draft);if(cf){warnConflict(cf);return}
   const i=S.alarms.findIndex(x=>x.id===draft.id);if(i>=0)S.alarms[i]=draft;else S.alarms.push(draft);
   S.snoozes=S.snoozes.filter(s=>s.id!==draft.id);if(NATIVE)Android.clearSnooze(draft.id);
   if(save()){const t=nextFire(draft);go('home');toast(t?'Alarme vai tocar em '+fmtLeft(t-Date.now()):'Alarme salvo, mas sem dias futuros')}
