@@ -170,7 +170,6 @@ public class AlarmActivity extends Activity {
         snzBox.setBackground(pill);
         TextView minus = text(26, true, 1f);
         minus.setText("−");
-        minus.setPadding(dp(18), dp(8), dp(10), dp(8));
         minus.setOnClickListener(v -> step(-1));
         tSnz = text(17, true, 1f);
         tSnz.setPadding(dp(8), dp(16), dp(8), dp(16));
@@ -180,14 +179,15 @@ public class AlarmActivity extends Activity {
         });
         TextView plus = text(26, true, 1f);
         plus.setText("+");
-        plus.setPadding(dp(10), dp(8), dp(18), dp(8));
         plus.setOnClickListener(v -> step(1));
         minus.setTextColor(accentInk);
         tSnz.setTextColor(accentInk);
         plus.setTextColor(accentInk);
-        snzBox.addView(minus);
-        snzBox.addView(tSnz);
-        snzBox.addView(plus);
+        // − e + com largura fixa nas pontas; o texto ocupa o meio, centralizado
+        tSnz.setSingleLine(true);
+        snzBox.addView(minus, new LinearLayout.LayoutParams(dp(64), LinearLayout.LayoutParams.MATCH_PARENT));
+        snzBox.addView(tSnz, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+        snzBox.addView(plus, new LinearLayout.LayoutParams(dp(64), LinearLayout.LayoutParams.MATCH_PARENT));
         root.addView(snzBox);
 
         tLeft = text(13, false, 0.85f);

@@ -136,7 +136,9 @@ public class MainActivity extends Activity {
                     .setUsage(AudioAttributes.USAGE_ALARM)
                     .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
             AlarmService.setSource(this, mp, tone);
-            mp.setLooping(true);
+            // Memes tocam inteiros, uma vez só; os toques curtos repetem até a tela mandar parar
+            mp.setLooping(AlarmService.asset(tone) == null);
+            mp.setOnCompletionListener(m -> { if (preview == m) stopPreview(); });
             mp.prepare();
             mp.start();
             preview = mp;
