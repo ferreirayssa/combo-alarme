@@ -95,14 +95,30 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .colon{font-size:calc(var(--IH)*.8);font-weight:600;padding:0 4px 8px;color:var(--sub)}
 .eta{text-align:center;color:var(--sub);font-size:14px;min-height:20px;margin-bottom:16px}
 .sheet{background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:26px;margin:0 12px;padding:6px 0 4px}
-.sumrow{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 4px 24px;font-size:15.5px;font-weight:500;gap:10px}
-.sumrow span{flex:1}
+.sheet+.sheet{margin-top:12px}
+.modes{margin:8px 14px 4px;background:var(--card2)}
+.whint{color:var(--sub);font-size:14.5px;line-height:1.5;text-align:center;padding:12px 24px 16px}
+.when .chips{padding:12px 16px 4px}
+.when .wd{padding-top:14px}
+.linkbtn{display:block;margin:0 auto;padding:8px 18px 14px;font-size:14px;font-weight:600;color:var(--acc-txt)}
+.steps{display:flex;gap:10px;padding:10px 16px 2px}
+.steps>div{flex:1;background:var(--card2);border-radius:16px;padding:10px 8px;text-align:center;font-size:13px;color:var(--sub)}
+.steps p{display:flex;align-items:center;justify-content:space-between;color:var(--txt);font-size:16px;font-weight:600;margin-top:2px}
+.steps p button{width:40px;height:40px;border-radius:50%;font-size:22px;color:var(--acc-txt)}
+.startrow{display:flex;align-items:center;gap:10px;width:100%;padding:14px 20px 14px 24px;font-size:15px;text-align:left}
+.startrow span{flex:1;color:var(--sub)}
+.startrow b{font-weight:600}
+.startrow em{font-style:normal;font-weight:600;font-size:14px;color:var(--acc-txt)}
+.sugg{margin:12px 14px 4px;padding:14px 16px;border-radius:18px;background:var(--acc-soft);font-size:14px;line-height:1.45}
+.sugg button{display:block;margin-top:10px;padding:10px 18px;border-radius:24px;background:var(--acc);color:var(--acc-ink);font-weight:700}
+.bgth{width:34px;height:48px;border-radius:10px;flex:none}
+.how summary{list-style:none;cursor:pointer;padding:16px 4px 4px;font-size:15px;font-weight:600;color:var(--acc-txt);text-align:center}
+.how summary::-webkit-details-marker{display:none}
 .wd{display:flex;justify-content:space-between;padding:8px 18px 14px}
 .wd button{width:clamp(34px,10.5vw,42px);height:clamp(34px,10.5vw,42px);border-radius:50%;font-weight:600;font-size:16px;background:var(--card2);transition:background .15s,color .15s}
 .wd button.sun{color:var(--red)}
 .wd button.on{background:var(--acc);color:var(--acc-ink)}
 .cal{margin:0 clamp(6px,3vw,14px) 8px;background:var(--card2);border-radius:20px;padding:12px 10px 14px}
-.cal.hide{display:none}
 .calh{display:flex;align-items:center;justify-content:space-between;padding:2px 6px 10px}
 .calh b{font-weight:600;font-size:16px}
 .calh button{width:38px;height:38px;border-radius:50%;font-size:24px;color:var(--acc-txt)}
@@ -111,14 +127,12 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .cw{font-size:12px;font-weight:600;color:var(--sub);padding-bottom:6px}.cw.sun{color:var(--red)}
 .cd{width:100%;max-width:42px;aspect-ratio:1;height:auto;border-radius:50%;font-size:15px;transition:background .12s}
 .cd.today{box-shadow:inset 0 0 0 1.5px var(--sub)}
-.cd.wk{box-shadow:inset 0 0 0 1.5px var(--acc);color:var(--acc-txt)}
+.cd.skip{box-shadow:none;border:1.5px dashed var(--sub);color:var(--sub);text-decoration:line-through}
 .cd.sel{background:var(--acc);color:var(--acc-ink);font-weight:700;box-shadow:none}
 .cd.past{color:var(--mute)}
-.calact{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
-.calact button{background:var(--card);border-radius:30px;padding:9px 16px;font-size:14px;font-weight:600;color:var(--acc-txt)}
 .calhint{color:var(--sub);font-size:12.5px;text-align:center;margin-top:10px;line-height:1.45;padding:0 8px}
 .calhint b{color:var(--txt)}
-.lblin{display:block;margin:8px 24px 14px;border:0;border-bottom:1.5px solid var(--line2);background:none;color:var(--txt);font-size:18px;padding:12px 0;width:calc(100% - 48px);outline:none;transition:border-color .15s}
+.lblin{display:block;margin:2px 24px 0;border:0;background:none;color:var(--txt);font-size:18px;padding:12px 0;width:calc(100% - 48px);outline:none;transition:border-color .15s}
 .lblin::placeholder{color:var(--mute)}
 .lblin:focus{border-color:var(--acc)}
 .row{display:flex;align-items:center;padding:16px 20px 16px 24px;border-top:1px solid var(--line);text-align:left;width:100%}
@@ -133,6 +147,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .phone .pg{font-size:11px;font-weight:700;margin-top:30px}
 .phone .px{position:absolute;bottom:58px;width:30px;height:30px;border-radius:50%;border:1.5px solid rgba(255,255,255,.6);display:grid;place-items:center;font-size:14px}
 .phone .ps{position:absolute;bottom:16px;background:var(--acc);color:var(--acc-ink);border-radius:20px;font-size:8px;padding:6px 14px;font-weight:700}
+.del[hidden]{display:none}
 .del{display:block;width:calc(100% - 48px);margin:12px 24px 14px;padding:14px;border-radius:30px;color:var(--red);background:var(--red-soft);font-size:15.5px;font-weight:600}
 .bar{position:sticky;bottom:0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));display:flex;gap:10px;background:linear-gradient(transparent,var(--bg) 30%);margin-top:auto}
 .bbtn{flex:1;height:54px;border-radius:28px;font-size:17px;font-weight:600;background:var(--card2);transition:transform .1s}
@@ -177,7 +192,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .chip{background:var(--card2);border-radius:30px;padding:10px 16px;font-size:15px;font-weight:500;transition:background .15s}
 .chip.on{background:var(--acc);color:var(--acc-ink);font-weight:700}
 .bgs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.bgs button{height:96px;border-radius:16px;border:3px solid transparent;box-shadow:0 0 0 1px var(--line)}
+.bgs button{height:60px;border-radius:16px;border:3px solid transparent;box-shadow:0 0 0 1px var(--line)}
 .bgs button.on{border-color:var(--txt)}
 .btn{display:block;width:100%;padding:15px;border-radius:30px;background:var(--card2);font-size:16px;font-weight:600;margin-top:10px}
 .btn:disabled{opacity:.55}
@@ -236,7 +251,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .upd .btn{margin-top:14px}
 .upd .btn:not(.pri){background:var(--card);box-shadow:inset 0 0 0 1px var(--line2)}
 /* telas pequenas / baixas */
-@media (max-width:360px){.wd{padding:8px 10px 14px}.row{padding:14px 16px 14px 18px}.row b{font-size:16px}.sumrow{padding:12px 10px 4px 18px}.lblin{margin:8px 18px 14px;width:calc(100% - 36px)}.acard{padding:14px 14px 14px 18px}.cal{padding:10px 6px 12px}.cd{font-size:14px}.swt{width:40px;height:40px}}
+@media (max-width:360px){.wd{padding:8px 10px 14px}.row{padding:14px 16px 14px 18px}.row b{font-size:16px}.lblin{margin:8px 18px 14px;width:calc(100% - 36px)}.acard{padding:14px 14px 14px 18px}.cal{padding:10px 6px 12px}.cd{font-size:14px}.swt{width:40px;height:40px}}
 @media (max-height:640px){.wheel-wrap{margin-top:12px}.ring{padding-top:calc(28px + env(safe-area-inset-top))}.xbtn{width:76px;height:76px}.xhint{margin-bottom:12px}}
 @media (min-width:700px){.dlg{border-radius:28px;margin:auto}.modal{align-items:center}.dlg::before{display:none}}
 </style>
@@ -273,19 +288,18 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 <section id="editor" class="screen">
   <div class="wheel-wrap"><div class="col" id="colH"></div><div class="colon">:</div><div class="col" id="colM"></div></div>
   <div class="eta" id="eta"></div>
-  <div class="sheet">
-    <div class="sumrow"><span id="sum"></span><button id="calBtn" class="icbtn" aria-label="Calendário"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg></button></div>
-    <div class="wd" id="wd"></div>
-    <div class="cal" id="cal"></div>
-    <input id="lbl" class="lblin" placeholder="Nome do alarme" maxlength="40">
-    <button class="row" data-dlg="sound"><div class="rt"><b>Som</b><small id="soundSub"></small></div><i class="vl"></i><span class="sw" data-sw="sound"></span></button>
-    <button class="row" data-dlg="vib"><div class="rt"><b>Vibração</b><small id="vibSub"></small></div><i class="vl"></i><span class="sw" data-sw="vib"></span></button>
-    <button class="row" data-dlg="snooze"><div class="rt"><b>Adiar</b><small id="snoozeSub"></small></div><i class="vl"></i><span class="sw" data-sw="snooze"></span></button>
-    <button class="row colrow" data-dlg="bg"><b>Plano de fundo do alarme</b>
-      <div class="phone" id="phone"><div class="pl" id="phL"></div><div class="pt" id="phT"></div><div class="pd" id="phD"></div><div class="pg" id="phG"></div><div class="px">×</div><div class="ps" id="phS"></div></div>
-    </button>
-    <button class="del" id="delBtn">Excluir alarme</button>
+  <div class="sheet when">
+    <div class="seg modes" id="modes"><button data-mode="once">Uma vez</button><button data-mode="week">Semana</button><button data-mode="scale">Escala</button><button data-mode="dates">Dias</button></div>
+    <div id="whenBody"></div>
   </div>
+  <div class="sheet">
+    <input id="lbl" class="lblin" placeholder="Nome do alarme" maxlength="40">
+    <button class="row" data-dlg="sound"><div class="rt"><b>Som</b><small id="soundSub"></small></div><span class="sw" data-sw="sound"></span></button>
+    <button class="row" data-dlg="vib"><div class="rt"><b>Vibração</b><small id="vibSub"></small></div><span class="sw" data-sw="vib"></span></button>
+    <button class="row" data-dlg="snooze"><div class="rt"><b>Adiar</b><small id="snoozeSub"></small></div><span class="sw" data-sw="snooze"></span></button>
+    <button class="row" data-dlg="bg"><div class="rt"><b>Plano de fundo</b><small id="bgSub"></small></div><span class="bgth" id="bgTh"></span></button>
+  </div>
+  <button class="del" id="delBtn">Excluir alarme</button>
   <div class="bar"><button id="cancelBtn" class="bbtn">Cancelar</button><button id="saveBtn" class="bbtn pri">Salvar</button></div>
 </section>
 
@@ -323,32 +337,48 @@ function toast(msg,ms=2600){const t=$('#toast');t.textContent=msg;t.classList.ad
 function fmtLeft(ms){const m=Math.max(0,Math.round(ms/60000));if(m<1)return'menos de 1 minuto';const d=Math.floor(m/1440),h=Math.floor(m%1440/60),mi=m%60;const p=[];if(d)p.push(d+(d>1?' dias':' dia'));if(h)p.push(h+' h');if(mi)p.push(mi+' min');return p.join(' ')}
 function relDay(d){const t=new Date();const diff=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(t.getFullYear(),t.getMonth(),t.getDate()))/864e5);if(diff===0)return'hoje';if(diff===1)return'amanhã';return WD[d.getDay()]+', '+d.getDate()+' '+MES[d.getMonth()]}
 
-/* ========= estado (localStorage) ========= */
+/* ========= estado =========
+   No APK quem guarda os dados é o Android (AlarmStore), que também calcula o próximo toque.
+   O localStorage é a fonte só na versão web; no APK fica como cópia de reserva. */
 const KEY='comboAlarme.v1';
 const DEF={name:'',alarms:[],settings:{},customSound:null,snoozes:[],fired:{},lastCheck:0};
-function load(){let s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}return Object.assign(JSON.parse(JSON.stringify(DEF)),s||{})}
-let S=load();
 const NATIVE=!!window.Android; // true quando roda dentro do APK
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));if(NATIVE)queueSync();return true}catch(e){toast('Não consegui salvar: memória cheia. Use um som menor.');return false}}
-/* No APK: envia os próximos horários para o alarme nativo do Android */
-let syncT=null,lastSync='';
-function queueSync(){clearTimeout(syncT);syncT=setTimeout(syncNative,300)}
+function load(){
+  let s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  if(NATIVE&&Android.loadData)try{const d=JSON.parse(Android.loadData()||'null');
+    if(d&&d.v>=2)s=Object.assign(s||{},{name:d.name,settings:d.settings||{},customSound:d.customSound||null,alarms:Object.values(d.alarms||{})})}catch(e){}
+  return Object.assign(JSON.parse(JSON.stringify(DEF)),s||{})}
+let S=load();
+function save(){
+  if(NATIVE){
+    if(S.customSound)S.customSound={name:S.customSound.name}; // o áudio já fica num arquivo do app (saveCustomSound)
+    const ok=syncNative();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+    if(!ok)toast('Não consegui salvar o alarme no Android. Tente de novo.');return ok}
+  try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){toast('Não consegui salvar: memória cheia. Use um som menor.');return false}}
+let lastSync='';
 function syncNative(){
-  if(!NATIVE)return;const now=Date.now(),alarms={},events=[];
-  for(const a of S.alarms){
-    alarms[a.id]={id:a.id,label:a.label,h:a.h,m:a.m,sound:a.sound,vib:a.vib,snooze:a.snooze,bg:a.bg};
-    if(!a.enabled)continue;
-    if(isOnce(a)){if(a.onceAt>now)events.push({id:a.id,at:a.onceAt});continue}
-    const n=new Date();let c=0;
-    for(let i=0;i<150&&c<60;i++){const d=new Date(n.getFullYear(),n.getMonth(),n.getDate()+i,a.h,a.m);if(d.getTime()>now&&matches(a,d)){events.push({id:a.id,at:d.getTime()});c++}}
-  }
-  const json=JSON.stringify({name:S.name,accent:S.settings.accent||DEF_ACC,alarms,events});if(json===lastSync)return;lastSync=json;
-  try{Android.sync(json)}catch(e){}
+  if(!NATIVE)return true;const alarms={};for(const a of S.alarms)alarms[a.id]=a;
+  const json=JSON.stringify({v:2,name:S.name,accent:S.settings.accent||DEF_ACC,settings:S.settings,customSound:S.customSound,alarms});
+  if(json===lastSync)return true;
+  try{Android.sync(json);lastSync=json;return true}catch(e){return false}
 }
 
 /* ========= regras dos alarmes ========= */
-const isOnce=a=>!a.dates.length&&!a.weekdays.length;
-const matches=(a,d)=>a.dates.includes(ymd(d))||a.weekdays.includes(d.getDay());
+/* dates: dias marcados (sempre tocam) · weekdays e scale: repetem sem fim, menos nos dias em skip.
+   scale={on:dias de trabalho, off:dias de folga, start:'AAAA-MM-DD'}. Mesma conta em Rules.java. */
+const isOnce=a=>!a.dates.length&&!a.weekdays.length&&!a.scale;
+const dayNum=d=>Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
+const inScale=(s,d)=>{const n=dayNum(d)-dayNum(parseYmd(s.start));return n>=0&&n%(s.on+s.off)<s.on};
+const ruleHit=(a,d)=>a.weekdays.includes(d.getDay())||!!a.scale&&inScale(a.scale,d);
+const matches=(a,d)=>a.dates.includes(ymd(d))||!a.skip.includes(ymd(d))&&ruleHit(a,d);
+const SCALES=[['12x36',1,1],['24x48',1,2],['24x72',1,3],['5x2',5,2],['6x1',6,1]];
+const scaleName=s=>{const p=SCALES.find(x=>x[1]===s.on&&x[2]===s.off);return p?p[0]:`${s.on} de trabalho, ${s.off} de folga`};
+/* completa alarmes salvos por versões antigas */
+function norm(a){a.skip=a.skip||[];a.scale=a.scale||null;a.since=a.since||Date.now();
+  a.mode=a.mode||(a.scale?'scale':a.weekdays.length?'week':a.dates.length?'dates':'once');return a}
+/* dias marcados à mão com intervalo sempre igual (ex.: antigo "Preencher 12x36") -> escala equivalente */
+function findScale(ds){if(ds.length<4)return null;const n=ds.map(x=>dayNum(parseYmd(x))),g=n[1]-n[0];
+  return g>=2&&g<=6&&n.every((x,i)=>!i||x-n[i-1]===g)?{on:1,off:g-1,start:ds[0]}:null}
 function computeOnce(h,m){const n=new Date();const d=new Date(n.getFullYear(),n.getMonth(),n.getDate(),h,m);if(d<=n)d.setDate(d.getDate()+1);return d.getTime()}
 function nextRegular(a,from=Date.now()){
   if(isOnce(a))return a.onceAt&&a.onceAt>from?a.onceAt:null;
@@ -364,19 +394,22 @@ function nextFire(a){
 }
 function daysSummary(a,draft){
   const parts=[];
+  if(a.scale)parts.push('Escala '+scaleName(a.scale));
   if(a.weekdays.length===7)parts.push('Todos os dias');
   else if(a.weekdays.length){parts.push('A cada '+[1,2,3,4,5,6,0].filter(d=>a.weekdays.includes(d)).map(d=>WD[d]).join(', '))}
-  if(a.dates.length){const ds=a.dates.slice(0,3).map(s=>{const d=parseYmd(s);return d.getDate()+' '+MES[d.getMonth()]});parts.push(ds.join(', ')+(a.dates.length>3?` +${a.dates.length-3} dias`:''))}
+  if(a.dates.length&&parts.length)parts.push('+'+a.dates.length+(a.dates.length>1?' dias extras':' dia extra'));
+  else if(a.dates.length){const ds=a.dates.slice(0,3).map(s=>{const d=parseYmd(s);return d.getDate()+' '+MES[d.getMonth()]});parts.push(ds.join(', ')+(a.dates.length>3?` +${a.dates.length-3} dias`:''))}
+  if(a.skip.length)parts.push(a.skip.length+(a.skip.length>1?' dias pulados':' dia pulado'));
   if(parts.length)return parts.join(' · ');
   if(draft)return'Uma vez · '+relDay(new Date(computeOnce(a.h,a.m)));
   if(a.enabled&&a.onceAt)return'Uma vez · '+relDay(new Date(a.onceAt));
   return'Sem dias marcados';
 }
 /* ainda vai tocar alguma vez depois de "from"? */
-const hasFuture=(a,from)=>isOnce(a)?a.onceAt>from:a.weekdays.length>0||a.dates.some(s=>{const d=parseYmd(s);d.setHours(a.h,a.m);return d.getTime()>from});
+const hasFuture=(a,from)=>isOnce(a)?a.onceAt>from:!!a.scale||a.weekdays.length>0||a.dates.some(s=>{const d=parseYmd(s);d.setHours(a.h,a.m);return d.getTime()>from});
 function prune(){
   const t=ymd(new Date());
-  for(const a of S.alarms){a.dates=a.dates.filter(d=>d>=t);if(['bipe','alerta','campainha'].includes(a.sound&&a.sound.tone))a.sound.tone='classico'; // sons removidos
+  for(const a of S.alarms){norm(a);a.dates=a.dates.filter(d=>d>=t);a.skip=a.skip.filter(d=>d>=t);if(['bipe','alerta','campainha'].includes(a.sound&&a.sound.tone))a.sound.tone='classico'; // sons removidos
     // já tocou e não há mais nada marcado: desliga sozinho (na web, espera a tolerância de atraso)
     if(a.enabled&&!hasFuture(a,Date.now()-(NATIVE?0:STALE)))a.enabled=false}
   const lim=Date.now()-3*864e5;
@@ -524,6 +557,9 @@ function openAppearance(){
   });
 }
 
+const BGN={roxo:'Roxo',noite:'Noite',aurora:'Aurora',amanhecer:'Amanhecer',rosa:'Rosa',sol:'Sol',floresta:'Floresta',preto:'Preto'};
+function phoneHtml(){const d=new Date();return`<div class="phone" id="phone" style="background:${BGS[draft.bg]||BGS.roxo}"><div class="pl">${esc($('#lbl').value||'Alarme')}</div><div class="pt">${pad(draft.h)}:${pad(draft.m)}</div><div class="pd">${WDLONG[d.getDay()]}, ${d.getDate()} de ${MESF[d.getMonth()]}</div><div class="pg">${combo(draft.h)}</div><div class="px">×</div>${draft.snooze.on?`<div class="ps">Adiar ${draft.snooze.interval} minutos</div>`:''}</div>`}
+
 /* ========= navegação ========= */
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id))}
 let cur='home';
@@ -553,15 +589,15 @@ function renderHome(){
   const list=$('#list');
   const arr=[...S.alarms].sort((a,b)=>a.h*60+a.m-(b.h*60+b.m));
   $('#secTitle').hidden=!arr.length;
-  if(!arr.length){list.innerHTML='<div class="empty"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M5 3 2 6M22 6l-3-3"/></svg></div><div><b>Nenhum alarme ainda</b><br>Toque em <b>Novo</b> para criar o primeiro e marcar no calendário os dias da escala.</div></div>';return}
+  if(!arr.length){list.innerHTML='<div class="empty"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M5 3 2 6M22 6l-3-3"/></svg></div><div><b>Nenhum alarme ainda</b><br>Toque em <b>Novo</b> para criar o primeiro. Dá para repetir por semana ou pela sua escala.</div></div>';return}
   list.innerHTML=arr.map(a=>`<button class="acard${a.enabled?'':' off'}" data-id="${a.id}"><div class="l"><div class="lbl">${esc(a.label||'Alarme')}</div><div class="tm">${pad(a.h)}:${pad(a.m)}</div><div class="ds">${esc(daysSummary(a))}</div></div><span class="sw${a.enabled?' on':''}" data-tg="${a.id}"></span></button>`).join('');
 }
 $('#list').onclick=e=>{
   const tg=e.target.closest('[data-tg]');
   if(tg){const a=S.alarms.find(x=>x.id===tg.dataset.tg);if(!a)return;
-    if(!a.enabled&&isOnce(a)&&!a.dates.length&&!a.weekdays.length)a.onceAt=computeOnce(a.h,a.m);
+    if(!a.enabled&&isOnce(a)&&a.mode==='once')a.onceAt=computeOnce(a.h,a.m);
     if(!a.enabled&&!hasFuture(a,Date.now())){openEditor(a.id);toast('Os dias deste alarme já passaram. Marque novos dias.',3500);return}
-    a.enabled=!a.enabled;if(!a.enabled){S.snoozes=S.snoozes.filter(s=>s.id!==a.id);if(NATIVE)Android.clearSnooze(a.id)}
+    a.enabled=!a.enabled;a.since=Date.now();if(!a.enabled){S.snoozes=S.snoozes.filter(s=>s.id!==a.id);if(NATIVE)Android.clearSnooze(a.id)}
     save();renderHome();if(a.enabled){const t=nextFire(a);if(t)toast('Vai tocar em '+fmtLeft(t-Date.now()))}return}
   const c=e.target.closest('.acard');if(c)openEditor(c.dataset.id);
 };
@@ -580,13 +616,14 @@ $('#info').addEventListener('click',e=>{const b=e.target.closest('[data-set]');i
 $('#rowNotif').onclick=()=>{if('Notification' in window)Notification.requestPermission().then(renderHome)};
 
 /* ========= editor ========= */
-let draft=null,editing=null,calM=null,calOpen=true;
-function newAlarm(){const n=new Date();return{id:'a'+Date.now().toString(36),h:(n.getHours()+1)%24,m:0,label:'',enabled:true,weekdays:[],dates:[],sound:{on:true,tone:'classico'},vib:{on:true,pattern:'basica'},snooze:{on:true,interval:5,times:3},bg:'roxo'}}
+let draft=null,editing=null,calM=null,calOpen=false,customScale=false,pickStart=false,modeBuf={};
+function newAlarm(){const n=new Date();return{id:'a'+Date.now().toString(36),h:(n.getHours()+1)%24,m:0,label:'',enabled:true,mode:'once',weekdays:[],dates:[],skip:[],scale:null,sound:{on:true,tone:'classico'},vib:{on:true,pattern:'basica'},snooze:{on:true,interval:5,times:3},bg:'roxo'}}
 function openEditor(id){
   editing=id;const a=id&&S.alarms.find(x=>x.id===id);
   draft=a?JSON.parse(JSON.stringify(a)):newAlarm();
+  modeBuf={};calOpen=pickStart=false;customScale=!!draft.scale&&!SCALES.some(x=>x[1]===draft.scale.on&&x[2]===draft.scale.off);
   const n=new Date();calM=new Date(n.getFullYear(),n.getMonth(),1);
-  if(draft.dates.length){const f=parseYmd(draft.dates[0]);calM=new Date(f.getFullYear(),f.getMonth(),1)}
+  if(draft.mode==='dates'&&draft.dates.length){const f=parseYmd(draft.dates[0]);calM=new Date(f.getFullYear(),f.getMonth(),1)}
   $('#lbl').value=draft.label;$('#delBtn').hidden=!a;
   go('editor');$('#editor').scrollTop=0;
   makeWheel($('#colH'),24,draft.h,v=>{draft.h=v;renderEditor(true)},pad);
@@ -629,49 +666,71 @@ function makeWheel(el,n,val,onChange,fmt){
 }
 window.addEventListener('resize',()=>{['#colH','#colM'].forEach(k=>{const c=$(k);c&&c._draw&&c._draw()})});
 function renderEditor(light){
-  const t=nextRegular(Object.assign({},draft,isOnce(draft)?{onceAt:computeOnce(draft.h,draft.m)}:{}));
-  $('#eta').textContent=t?'Toca em '+fmtLeft(t-Date.now())+' · '+relDay(new Date(t)):'Nenhum dia futuro marcado';
-  $('#sum').textContent=daysSummary(draft,true);
+  const none=draft.mode!=='once'&&isOnce(draft);
+  const t=none?null:nextRegular(Object.assign({},draft,isOnce(draft)?{onceAt:computeOnce(draft.h,draft.m)}:{}));
+  $('#eta').textContent=t?'Toca em '+fmtLeft(t-Date.now())+' · '+relDay(new Date(t)):draft.mode==='week'?'Escolha os dias da semana':'Marque os dias no calendário';
   if(light)return;
-  $('#wd').innerHTML=WDL.map((l,i)=>`<button data-wd="${i}" class="${i===0?'sun ':''}${draft.weekdays.includes(i)?'on':''}">${l}</button>`).join('');
-  $('#cal').classList.toggle('hide',!calOpen);renderCal();
+  document.querySelectorAll('#modes [data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===draft.mode));
+  renderWhen();
   document.querySelectorAll('[data-sw]').forEach(s=>s.classList.toggle('on',!!draft[s.dataset.sw].on));
   $('#soundSub').textContent=toneName(draft.sound);
   $('#vibSub').textContent=(VIBS[draft.vib.pattern]||VIBS.basica).n;
   $('#snoozeSub').textContent=draft.snooze.interval+' minutos, '+(draft.snooze.times<0?'sempre':draft.snooze.times+(draft.snooze.times>1?' vezes':' vez'));
-  const ph=$('#phone');ph.style.background=BGS[draft.bg]||BGS.roxo;
-  $('#phL').textContent=$('#lbl').value||'Alarme';$('#phT').textContent=pad(draft.h)+':'+pad(draft.m);
-  const d=new Date();$('#phD').textContent=WDLONG[d.getDay()]+', '+MESF[d.getMonth()]+' '+d.getDate();
-  $('#phG').textContent=combo(draft.h);$('#phS').textContent=draft.snooze.on?'Adiar '+draft.snooze.interval+' minutos':'';$('#phS').style.display=draft.snooze.on?'':'none';
+  $('#bgSub').textContent=BGN[draft.bg]||BGN.roxo;$('#bgTh').style.background=BGS[draft.bg]||BGS.roxo;
 }
-function renderCal(){
+/* Cada tipo de alarme mostra só o que precisa */
+function renderWhen(){
+  const m=draft.mode,s=draft.scale;let h='';
+  if(m==='once')h='<p class="whint">Toca uma vez e desliga sozinho.</p>';
+  if(m==='week')h=`<div class="wd">${WDL.map((l,i)=>`<button data-wd="${i}" aria-label="${WD[i]}" class="${i===0?'sun ':''}${draft.weekdays.includes(i)?'on':''}">${l}</button>`).join('')}</div>`
+    +(draft.weekdays.length?`<button class="linkbtn" data-act="cal">${calOpen?'Fechar calendário':'Pular ou incluir um dia'}</button>`:'')
+    +(calOpen&&draft.weekdays.length?calHtml():'');
+  if(m==='scale'){
+    h=`<div class="chips">${SCALES.map(([n,a,b])=>`<button class="chip${!customScale&&s.on===a&&s.off===b?' on':''}" data-sc="${a},${b}">${n}</button>`).join('')}<button class="chip${customScale?' on':''}" data-sc="custom">Outra</button></div>`;
+    if(customScale)h+=`<div class="steps">${[['on','Trabalha'],['off','Folga']].map(([k,n])=>`<div>${n}<p><button data-st="${k},-1" aria-label="Menos">−</button>${s[k]} ${s[k]>1?'dias':'dia'}<button data-st="${k},1" aria-label="Mais">+</button></p></div>`).join('')}</div>`;
+    const d=parseYmd(s.start);
+    h+=`<button class="startrow" data-act="start"><span>Primeiro plantão</span><b>${WD[d.getDay()]}, ${d.getDate()} ${MES[d.getMonth()]}</b><em>${pickStart?'Cancelar':'Mudar'}</em></button>`+calHtml()}
+  if(m==='dates'){const f=findScale(draft.dates);
+    if(f)h=`<div class="sugg">Estes dias seguem a escala <b>${scaleName(f)}</b>. Quer que ela continue sem fim?<button data-act="toscale">Repetir sempre</button></div>`;
+    h+='<div style="height:12px"></div>'+calHtml()}
+  $('#whenBody').innerHTML=h;
+}
+function calHtml(){
   const y=calM.getFullYear(),mo=calM.getMonth(),first=new Date(y,mo,1).getDay(),dim=new Date(y,mo+1,0).getDate(),today=ymd(new Date());
-  const n=new Date();const isCur=y===n.getFullYear()&&mo===n.getMonth();
-  let h=`<div class="calh"><button data-nav="-1" ${isCur?'disabled':''}>‹</button><b>${MESF[mo][0].toUpperCase()+MESF[mo].slice(1)} de ${y}</b><button data-nav="1">›</button></div><div class="calg">`;
+  const n=new Date(),isCur=y===n.getFullYear()&&mo===n.getMonth(),ex=draft.mode!=='dates';
+  let h=`<div class="cal"><div class="calh"><button data-nav="-1" aria-label="Mês anterior" ${isCur?'disabled':''}>‹</button><b>${MESF[mo][0].toUpperCase()+MESF[mo].slice(1)} de ${y}</b><button data-nav="1" aria-label="Próximo mês">›</button></div><div class="calg">`;
   h+=WDL.map((l,i)=>`<span class="cw${i===0?' sun':''}">${l}</span>`).join('');
   for(let i=0;i<first;i++)h+='<span></span>';
   for(let d=1;d<=dim;d++){const dt=new Date(y,mo,d),k=ymd(dt),c=['cd'];
     if(k<today)c.push('past');if(k===today)c.push('today');
-    if(draft.dates.includes(k))c.push('sel');else if(k>=today&&draft.weekdays.includes(dt.getDay()))c.push('wk');
+    if(k>=today){if(matches(draft,dt))c.push('sel');else if(draft.skip.includes(k)&&ruleHit(draft,dt))c.push('skip')}
     h+=`<button class="${c.join(' ')}" data-k="${k}" ${k<today?'disabled':''}>${d}</button>`}
-  h+=`</div><div class="calact"><button data-act="1236">Preencher 12x36</button><button data-act="clr">Limpar datas</button></div><p class="calhint">Toque nos dias de plantão. O alarme toca <b>só</b> nos dias marcados.<br>“Preencher 12x36” marca dia sim, dia não a partir do primeiro dia marcado.</p>`;
-  $('#cal').innerHTML=h;
+  h+=`</div><p class="calhint">${pickStart?'<b>Toque no primeiro dia de plantão</b>':ex?'Toque num dia para pular ou incluir':'Toque nos dias em que o alarme deve tocar'}</p></div>`;
+  if(ex?draft.skip.length||draft.dates.length:draft.dates.length)h+=`<button class="linkbtn" data-act="clr">${ex?'Desfazer dias pulados e extras':'Limpar dias'}</button>`;
+  return h;
 }
-$('#cal').onclick=e=>{
-  const b=e.target.closest('button');if(!b||b.disabled)return;
-  if(b.dataset.nav){calM=new Date(calM.getFullYear(),calM.getMonth()+ +b.dataset.nav,1);renderCal();return}
-  if(b.dataset.k){const k=b.dataset.k,i=draft.dates.indexOf(k);if(i>=0)draft.dates.splice(i,1);else draft.dates.push(k);draft.dates.sort();renderCal();renderEditor(true);return}
-  if(b.dataset.act==='clr'){draft.dates=[];renderCal();renderEditor(true);return}
-  if(b.dataset.act==='1236'){
-    const st=draft.dates.length?parseYmd(draft.dates[0]):new Date();const set=new Set(draft.dates);
-    for(let i=0;i<60;i+=2)set.add(ymd(new Date(st.getFullYear(),st.getMonth(),st.getDate()+i)));
-    draft.dates=[...set].sort();renderCal();renderEditor(true);
-    toast('Marquei dia sim, dia não a partir de '+st.getDate()+' '+MES[st.getMonth()]+'. Ajuste tocando nos dias.',3800);
-  }
-};
-$('#wd').onclick=e=>{const b=e.target.closest('[data-wd]');if(!b)return;const d=+b.dataset.wd,i=draft.weekdays.indexOf(d);if(i>=0)draft.weekdays.splice(i,1);else draft.weekdays.push(d);renderEditor()};
-$('#calBtn').onclick=()=>{calOpen=!calOpen;$('#cal').classList.toggle('hide',!calOpen)};
-$('#lbl').oninput=()=>{$('#phL').textContent=$('#lbl').value||'Alarme'};
+const modeState=m=>({weekdays:[],dates:[],skip:[],scale:m==='scale'?{on:1,off:1,start:ymd(new Date())}:null});
+$('#modes').onclick=e=>{const b=e.target.closest('[data-mode]');if(!b||b.dataset.mode===draft.mode)return;
+  // guarda o que já foi preenchido em cada tipo, para poder ir e voltar sem perder
+  const {weekdays,dates,skip,scale}=draft;modeBuf[draft.mode]={weekdays,dates,skip,scale};
+  draft.mode=b.dataset.mode;Object.assign(draft,modeBuf[draft.mode]||modeState(draft.mode));calOpen=pickStart=false;renderEditor()};
+$('#whenBody').onclick=e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;const x=b.dataset,s=draft.scale;
+  const flip=(arr,v)=>{const i=arr.indexOf(v);if(i>=0)arr.splice(i,1);else arr.push(v);arr.sort()};
+  const clear=()=>{draft.dates=[];draft.skip=[]};
+  if(x.wd)flip(draft.weekdays,+x.wd);
+  else if(x.sc){if(x.sc==='custom')customScale=true;else{const[a,c]=x.sc.split(',').map(Number);customScale=false;if(a!==s.on||c!==s.off){s.on=a;s.off=c;clear()}}}
+  else if(x.st){const[k,v]=x.st.split(',');const nv=Math.max(1,Math.min(30,s[k]+ +v));if(nv!==s[k]){s[k]=nv;clear()}}
+  else if(x.nav)calM=new Date(calM.getFullYear(),calM.getMonth()+ +x.nav,1);
+  else if(x.k){const k=x.k,d=parseYmd(k);
+    if(pickStart){s.start=k;clear();pickStart=false}
+    else if(matches(draft,d)){draft.dates=draft.dates.filter(v=>v!==k);if(ruleHit(draft,d))draft.skip.push(k)}
+    else{draft.skip=draft.skip.filter(v=>v!==k);if(!ruleHit(draft,d)){draft.dates.push(k);draft.dates.sort()}}}
+  else if(x.act==='cal')calOpen=!calOpen;
+  else if(x.act==='start')pickStart=!pickStart;
+  else if(x.act==='clr')clear();
+  else if(x.act==='toscale'){draft.scale=findScale(draft.dates);draft.mode='scale';clear();customScale=!SCALES.some(v=>v[1]===draft.scale.on&&v[2]===draft.scale.off);modeBuf={}}
+  renderEditor()};
 document.querySelectorAll('#editor [data-dlg]').forEach(r=>r.onclick=e=>{
   const sw=e.target.closest('[data-sw]');
   if(sw){const k=sw.dataset.sw;draft[k].on=!draft[k].on;renderEditor();return}
@@ -680,7 +739,8 @@ document.querySelectorAll('#editor [data-dlg]').forEach(r=>r.onclick=e=>{
 $('#cancelBtn').onclick=()=>go('home');
 $('#saveBtn').onclick=()=>{
   draft.h=$('#colH')._val;draft.m=$('#colM')._val; // sempre o número que está no meio da roleta
-  draft.label=$('#lbl').value.trim();draft.enabled=true;
+  if(draft.mode!=='once'&&isOnce(draft)){toast(draft.mode==='week'?'Escolha pelo menos um dia da semana':'Marque pelo menos um dia no calendário');return}
+  draft.label=$('#lbl').value.trim();draft.since=Date.now();
   const today=ymd(new Date());draft.dates=draft.dates.filter(d=>d>=today);
   if(isOnce(draft))draft.onceAt=computeOnce(draft.h,draft.m);else delete draft.onceAt;
   draft.enabled=hasFuture(draft,Date.now());
@@ -734,8 +794,8 @@ function openPicker(kind){
   }
   if(kind==='bg'){
     let sel=draft.bg;
-    dialog('Plano de fundo',`<div class="bgs">${Object.entries(BGS).map(([k,v])=>`<button data-bg="${k}" class="${k===sel?'on':''}" style="background:${v}" aria-label="${k}"></button>`).join('')}</div>`,()=>{draft.bg=sel;renderEditor()},m=>{
-      m.querySelectorAll('[data-bg]').forEach(b=>b.onclick=()=>{sel=b.dataset.bg;m.querySelectorAll('[data-bg]').forEach(x=>x.classList.toggle('on',x===b))});
+    dialog('Plano de fundo',`${phoneHtml()}<div class="bgs" style="margin-top:18px">${Object.entries(BGS).map(([k,v])=>`<button data-bg="${k}" class="${k===sel?'on':''}" style="background:${v}" aria-label="${k}"></button>`).join('')}</div>`,()=>{draft.bg=sel;renderEditor()},m=>{
+      m.querySelectorAll('[data-bg]').forEach(b=>b.onclick=()=>{sel=b.dataset.bg;m.querySelector('#phone').style.background=BGS[sel];m.querySelectorAll('[data-bg]').forEach(x=>x.classList.toggle('on',x===b))});
     });
   }
 }
@@ -749,7 +809,7 @@ $('#setBtn').onclick=()=>{
   <button class="btn pri" id="setTest">Testar alarme agora</button>
   <button class="btn" id="setLook">Aparência e cores</button>
   ${CAN_UPD?'<h4>Atualizações</h4><div class="upd" id="updBox"></div>':''}
-  ${NATIVE?`<button class="btn" id="setApp">Permissões do app</button><p class="note"><b>Como funciona:</b><br>O alarme usa o mesmo sistema do relógio do Android: toca com o app fechado, a tela bloqueada e no silencioso.<br>• O <b>teste</b> toca em 10 segundos: bloqueie a tela para ver.<br>• Libere os itens que aparecem na tela inicial: quando está tudo certo, o aviso some.<br>• Samsung: Configurações › Bateria › Limites de uso em segundo plano: o Combo Alarme não pode estar em “Apps em suspensão”.<br>• Só não toca com o celular desligado ou sem bateria.</p>`:`<p class="note"><b>Para o alarme tocar com certeza:</b><br>• Instale o app na tela inicial (menu do Chrome → “Instalar app”).<br>• À noite, deixe o app <b>aberto</b> e o celular no carregador.<br>• Volume de mídia alto e sem modo “não perturbe” bloqueando o Chrome.<br>• Se o app for fechado ou o celular apagar a tela por muito tempo, o Android pode pausar o app e o alarme atrasar ou não tocar.</p>`}`,
+  ${NATIVE?`<button class="btn" id="setApp">Permissões do app</button><details class="how"><summary>Como funciona</summary><p class="note">O alarme usa o mesmo sistema do relógio do Android: toca com o app fechado, a tela bloqueada e no silencioso.<br>• O <b>teste</b> toca em 10 segundos: bloqueie a tela para ver.<br>• Libere os itens que aparecem na tela inicial: quando está tudo certo, o aviso some.<br>• Samsung: Configurações › Bateria › Limites de uso em segundo plano: o Combo Alarme não pode estar em “Apps em suspensão”.<br>• Só não toca com o celular desligado ou sem bateria.</p></details>`:`<details class="how"><summary>Para o alarme tocar com certeza</summary><p class="note">• Instale o app na tela inicial (menu do Chrome → “Instalar app”).<br>• À noite, deixe o app <b>aberto</b> e o celular no carregador.<br>• Volume de mídia alto e sem modo “não perturbe” bloqueando o Chrome.<br>• Se o app for fechado ou o celular apagar a tela por muito tempo, o Android pode pausar o app e o alarme atrasar ou não tocar.</p></details>`}`,
   m=>{const v=m.querySelector('#setName').value.trim();if(!v){toast('O nome não pode ficar vazio');return false}S.name=v;save();renderHome()},
   m=>{
     m.querySelector('#setLook').onclick=()=>{m.classList.remove('open');openAppearance()};

@@ -50,7 +50,11 @@ public class AlarmStore {
         return a;
     }
 
-    /** Recebe da tela: {name, alarms:{id:cfg}, events:[{id,at}]} */
+    /**
+     * Recebe da tela: {v:2, name, accent, settings, customSound, alarms:{id: alarme com a regra}}.
+     * É a cópia principal dos dados: a tela lê daqui ao abrir (MainActivity.loadData).
+     * Antes da v2 vinha uma lista pronta de horários em "events"; next() ainda a aceita até o app ser aberto.
+     */
     static synchronized void sync(Context c, String json) {
         prefs(c).edit().putString("data", json).commit();
         JSONObject all = data(c).optJSONObject("alarms");
@@ -92,7 +96,19 @@ public class AlarmStore {
         long now = System.currentTimeMillis(), min = now - STALE;
         JSONArray fired = arr(c, "fired");
         JSONObject best = null;
-        JSONArray ev = data(c).optJSONArray("events");
+        JSONObject data = data(c);
+        if (data.optInt("v") >= 2) {
+            JSONObject all = data.optJSONObject("alarms");
+            JSONArray ids = all == null ? null : all.names();
+            for (int i = 0; ids != null && i < ids.length(); i++) {
+                String id = ids.optString(i);
+                try {
+                    long at = Rules.next(all.getJSONObject(id), min, fired, java.time.ZoneId.systemDefault());
+                    if (at > 0 && (best == null || at < best.optLong("at"))) best = new JSONObject().put("id", id).put("at", at);
+                } catch (Exception ignored) { } // um alarme com dado inválido não pode derrubar os outros
+            }
+        }
+        JSONArray ev = data.optJSONArray("events");
         if (ev != null) for (int i = 0; i < ev.length(); i++) {
             JSONObject o = ev.optJSONObject(i);
             if (o == null) continue;

@@ -182,6 +182,12 @@ public class MainActivity extends Activity {
 
     /** Funções que a interface (JavaScript) pode chamar: window.Android.xxx() */
     class Bridge {
+        /** Alarmes e preferências guardados no Android (o último JSON recebido em sync). */
+        @JavascriptInterface
+        public String loadData() {
+            return AlarmStore.prefs(MainActivity.this).getString("data", "");
+        }
+
         @JavascriptInterface
         public void sync(String json) {
             AlarmStore.sync(MainActivity.this, json);

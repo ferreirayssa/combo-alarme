@@ -2,12 +2,12 @@
 
 Alarme para Android pensado para quem trabalha em **escala** (12x36, plantões, turnos que mudam toda semana).
 
-No relógio comum você precisa ficar ligando e desligando alarmes a cada semana. Aqui você **marca no calendário os dias em que trabalha**, e o alarme toca só nesses dias.
+No relógio comum você precisa ficar ligando e desligando alarmes a cada semana. Aqui você **escolhe a sua escala uma vez**, e o alarme segue nela sem fim, só nos dias de trabalho.
 
 ## Recursos
 
-- 📅 **Calendário de dias**: toque nos dias de trabalho; o alarme toca só neles
-- 🔁 **Preencher 12x36**: marca dia sim, dia não automaticamente (dá para ajustar depois)
+- 🔁 **Escala sem fim**: 12x36, 24x48, 24x72, 5x2, 6x1 ou a sua própria (trabalha X dias, folga Y)
+- 📅 **Calendário**: pule um plantão, inclua um dia extra ou marque só dias avulsos
 - 🗓️ Também repete por dia da semana, como o relógio tradicional
 - 🔔 6 sons próprios ou um som do seu celular, volume que aumenta aos poucos
 - 📳 5 tipos de vibração
