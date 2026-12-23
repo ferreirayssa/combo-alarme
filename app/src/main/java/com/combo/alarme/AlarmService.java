@@ -3,10 +3,13 @@ package com.combo.alarme;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
+import android.app.KeyguardManager;
 import android.app.PendingIntent;
 import android.app.Service;
+import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.pm.ServiceInfo;
 import android.content.res.AssetFileDescriptor;
 import android.graphics.drawable.Icon;
@@ -41,6 +44,22 @@ public class AlarmService extends Service {
     String id;
     int left, mins;
     long started;
+    private int nid = 1;
+    private boolean screenRx;
+
+    /** Usuário parou de mexer (tela apagou): troca a notificação pela tela cheia do alarme. */
+    private final BroadcastReceiver screenOff = new BroadcastReceiver() {
+        @Override public void onReceive(Context c, Intent i) {
+            if (inst != AlarmService.this || alarm == null) return;
+            if (act != null) { openScreen(); return; } // já aberta: só traz para a frente
+            // Uma notificação NOVA com tela cheia faz o Android abrir a tela com a tela apagada
+            int old = nid;
+            nid = nid == 1 ? 2 : 1;
+            startForegroundNotif();
+            ((NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE)).cancel(old);
+            openScreen();
+        }
+    };
 
     private MediaPlayer mp;
     private Vibrator vib;
@@ -80,10 +99,13 @@ public class AlarmService extends Service {
             startForegroundNotif();
             startRinging();
             h.postDelayed(timeout, MAX_RING);
-            try {
-                Intent ai = new Intent(this, AlarmActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                startActivity(ai);
-            } catch (Exception ignored) { /* a tela cheia da notificação cuida disso */ }
+            if (!screenRx) {
+                registerReceiver(screenOff, new IntentFilter(Intent.ACTION_SCREEN_OFF));
+                screenRx = true;
+            }
+            // Mexendo no celular: fica só a notificação (Desligar / Adiar); tocar nela abre a tela.
+            // Tela apagada ou bloqueada: abre a tela cheia do alarme.
+            if (!inUse()) openScreen();
             if (act != null) act.refresh();
         } else if (DISMISS.equals(a)) {
             dismiss();
@@ -93,6 +115,19 @@ public class AlarmService extends Service {
             stopSelf();
         }
         return START_NOT_STICKY;
+    }
+
+    /** Tela ligada e desbloqueada = a pessoa está usando o celular. */
+    private boolean inUse() {
+        PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+        KeyguardManager km = (KeyguardManager) getSystemService(Context.KEYGUARD_SERVICE);
+        return pm.isInteractive() && !km.isKeyguardLocked();
+    }
+
+    private void openScreen() {
+        try {
+            startActivity(new Intent(this, AlarmActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (Exception ignored) { /* a tela cheia da notificação cuida disso */ }
     }
 
     boolean canSnooze() {
@@ -118,7 +153,12 @@ public class AlarmService extends Service {
         h.removeCallbacksAndMessages(null);
         AlarmActivity a = act;
         if (a != null) a.finish();
+        unregisterScreen();
         if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_REMOVE); else stopForeground(true);
+        NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+        nm.cancel(1);
+        nm.cancel(2);
+        nid = 1;
         inst = null;
         stopSelf();
     }
@@ -170,9 +210,9 @@ public class AlarmService extends Service {
         Notification n = b.build();
         n.flags |= Notification.FLAG_INSISTENT;
         if (Build.VERSION.SDK_INT >= 29) {
-            startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
+            startForeground(nid, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
         } else {
-            startForeground(1, n);
+            startForeground(nid, n);
         }
     }
 
@@ -291,8 +331,15 @@ public class AlarmService extends Service {
         wl = null;
     }
 
+    private void unregisterScreen() {
+        if (!screenRx) return;
+        try { unregisterReceiver(screenOff); } catch (Exception ignored) { }
+        screenRx = false;
+    }
+
     @Override
     public void onDestroy() {
+        unregisterScreen();
         stopRinging();
         if (inst == this) inst = null;
         super.onDestroy();
