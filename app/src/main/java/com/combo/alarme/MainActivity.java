@@ -129,7 +129,39 @@ public class MainActivity extends Activity {
     static final String[] LOGOS = {"original", "noite", "aurora", "rosa", "sol", "floresta", "preto", "claro"};
 
     private ComponentName logoComp(String k) {
-        return new ComponentName(getPackageName(), "com.combo.alarme.Logo" + Character.toUpperCase(k.charAt(0)) + k.substring(1));
+        return logoComp(this, k);
+    }
+
+    static ComponentName logoComp(Context c, String k) {
+        return new ComponentName(c.getPackageName(), "com.combo.alarme.Logo" + Character.toUpperCase(k.charAt(0)) + k.substring(1));
+    }
+
+    /** Logo escolhida em Aparência: "original" vem ligado de fábrica; os outros só contam se foram ligados. */
+    static String currentLogo(Context c) {
+        PackageManager pm = c.getPackageManager();
+        for (String k : LOGOS) {
+            if ("original".equals(k)) continue;
+            if (pm.getComponentEnabledSetting(logoComp(c, k)) == PackageManager.COMPONENT_ENABLED_STATE_ENABLED) return k;
+        }
+        return "original";
+    }
+
+    /** A logo escolhida como imagem, para as notificações usarem o mesmo ícone do app. */
+    static android.graphics.Bitmap logoBitmap(Context c) {
+        try {
+            String k = currentLogo(c);
+            int id = "original".equals(k) ? R.mipmap.ic_launcher
+                    : c.getResources().getIdentifier("ic_logo_" + k, "mipmap", c.getPackageName());
+            android.graphics.drawable.Drawable d = c.getDrawable(id == 0 ? R.mipmap.ic_launcher : id);
+            int px = (int) (64 * c.getResources().getDisplayMetrics().density);
+            android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(px, px, android.graphics.Bitmap.Config.ARGB_8888);
+            android.graphics.Canvas cv = new android.graphics.Canvas(b);
+            d.setBounds(0, 0, px, px);
+            d.draw(cv);
+            return b;
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     private MediaPlayer preview;
@@ -234,13 +266,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public String getLogo() {
-            PackageManager pm = getPackageManager();
-            // "original" vem ligado de fábrica (estado DEFAULT); os outros só contam se foram ligados
-            for (String k : LOGOS) {
-                if ("original".equals(k)) continue;
-                if (pm.getComponentEnabledSetting(logoComp(k)) == PackageManager.COMPONENT_ENABLED_STATE_ENABLED) return k;
-            }
-            return "original";
+            return currentLogo(MainActivity.this);
         }
 
         /** Lista os toques de alarme que vêm no celular: [{t: título, u: endereço}] */
@@ -358,6 +384,7 @@ public class MainActivity extends Activity {
                 o.put("full", Build.VERSION.SDK_INT < 34 || nm.canUseFullScreenIntent());
                 o.put("exact", Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms());
                 o.put("battery", pm.isIgnoringBatteryOptimizations(getPackageName()));
+                o.put("overlay", Settings.canDrawOverlays(MainActivity.this));
                 o.put("sdk", Build.VERSION.SDK_INT);
                 o.put("maker", Build.MANUFACTURER);
             } catch (Exception ignored) { }
@@ -384,6 +411,9 @@ public class MainActivity extends Activity {
                         break;
                     case "exact":
                         open(new Intent("android.settings.REQUEST_SCHEDULE_EXACT_ALARM", pkg));
+                        break;
+                    case "overlay":
+                        open(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, pkg));
                         break;
                     case "battery":
                         open(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, pkg));

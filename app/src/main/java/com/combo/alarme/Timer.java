@@ -68,6 +68,7 @@ public class Timer {
 
         Notification.Builder b = new Notification.Builder(c, CHANNEL)
                 .setSmallIcon(R.drawable.ic_stat)
+                .setLargeIcon(MainActivity.logoBitmap(c))
                 .setContentTitle("Temporizador")
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)

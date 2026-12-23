@@ -106,7 +106,8 @@ public class AlarmService extends Service {
             }
             // Mexendo no celular: fica só a notificação (Desligar / Adiar); tocar nela abre a tela.
             // Tela apagada ou bloqueada: abre a tela cheia do alarme.
-            if (!inUse()) openScreen();
+            // O teste sempre abre a tela, para dar para ver como fica.
+            if (AlarmStore.TEST_ID.equals(id) || !inUse()) openScreen();
             if (act != null) act.refresh();
         } else if (DISMISS.equals(a)) {
             dismiss();
@@ -200,6 +201,7 @@ public class AlarmService extends Service {
 
         Notification.Builder b = new Notification.Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.ic_stat)
+                .setLargeIcon(MainActivity.logoBitmap(this))
                 .setContentTitle(title())
                 .setContentText((label.isEmpty() ? "Alarme" : label) + " · " + time + (nm1.isEmpty() ? "" : " · " + nm1))
                 .setCategory(Notification.CATEGORY_ALARM)
