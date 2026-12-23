@@ -145,7 +145,6 @@ public class MainActivity extends Activity {
         }
         return "original";
     }
-    }
 
     private MediaPlayer preview;
 
