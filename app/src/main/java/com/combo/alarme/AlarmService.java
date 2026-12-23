@@ -201,7 +201,6 @@ public class AlarmService extends Service {
 
         Notification.Builder b = new Notification.Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.ic_stat)
-                .setLargeIcon(MainActivity.logoBitmap(this))
                 .setContentTitle(title())
                 .setContentText((label.isEmpty() ? "Alarme" : label) + " · " + time + (nm1.isEmpty() ? "" : " · " + nm1))
                 .setCategory(Notification.CATEGORY_ALARM)

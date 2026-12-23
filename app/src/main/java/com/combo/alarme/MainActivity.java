@@ -145,23 +145,6 @@ public class MainActivity extends Activity {
         }
         return "original";
     }
-
-    /** A logo escolhida como imagem, para as notificações usarem o mesmo ícone do app. */
-    static android.graphics.Bitmap logoBitmap(Context c) {
-        try {
-            String k = currentLogo(c);
-            int id = "original".equals(k) ? R.mipmap.ic_launcher
-                    : c.getResources().getIdentifier("ic_logo_" + k, "mipmap", c.getPackageName());
-            android.graphics.drawable.Drawable d = c.getDrawable(id == 0 ? R.mipmap.ic_launcher : id);
-            int px = (int) (64 * c.getResources().getDisplayMetrics().density);
-            android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(px, px, android.graphics.Bitmap.Config.ARGB_8888);
-            android.graphics.Canvas cv = new android.graphics.Canvas(b);
-            d.setBounds(0, 0, px, px);
-            d.draw(cv);
-            return b;
-        } catch (Exception e) {
-            return null;
-        }
     }
 
     private MediaPlayer preview;
@@ -375,19 +358,17 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public String status() {
+            // Cada item separado: se um falhar, os outros continuam aparecendo
             JSONObject o = new JSONObject();
-            try {
-                NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-                AlarmManager am = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
-                PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
-                o.put("notif", nm.areNotificationsEnabled());
-                o.put("full", Build.VERSION.SDK_INT < 34 || nm.canUseFullScreenIntent());
-                o.put("exact", Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms());
-                o.put("battery", pm.isIgnoringBatteryOptimizations(getPackageName()));
-                o.put("overlay", Settings.canDrawOverlays(MainActivity.this));
-                o.put("sdk", Build.VERSION.SDK_INT);
-                o.put("maker", Build.MANUFACTURER);
-            } catch (Exception ignored) { }
+            NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+            AlarmManager am = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+            PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+            try { o.put("overlay", Settings.canDrawOverlays(MainActivity.this)); } catch (Throwable ignored) { }
+            try { o.put("notif", nm.areNotificationsEnabled()); } catch (Throwable ignored) { }
+            try { o.put("full", Build.VERSION.SDK_INT < 34 || nm.canUseFullScreenIntent()); } catch (Throwable ignored) { }
+            try { o.put("exact", Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()); } catch (Throwable ignored) { }
+            try { o.put("battery", pm.isIgnoringBatteryOptimizations(getPackageName())); } catch (Throwable ignored) { }
+            try { o.put("sdk", Build.VERSION.SDK_INT).put("maker", Build.MANUFACTURER); } catch (Throwable ignored) { }
             return o.toString();
         }
 
