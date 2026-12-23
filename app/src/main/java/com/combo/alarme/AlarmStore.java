@@ -41,11 +41,12 @@ public class AlarmStore {
         a = new JSONObject();
         try {
             a.put("id", id);
-            a.put("label", TEST_ID.equals(id) ? "Teste" : "");
+            boolean timer = Timer.ID.equals(id);
+            a.put("label", TEST_ID.equals(id) ? "Teste" : timer ? "Temporizador" : "");
             a.put("bg", "roxo");
             a.put("sound", new JSONObject().put("on", true).put("tone", "classico"));
             a.put("vib", new JSONObject().put("on", true).put("pattern", "basica"));
-            a.put("snooze", new JSONObject().put("on", true).put("interval", 5).put("times", 3));
+            a.put("snooze", new JSONObject().put("on", !timer).put("interval", 5).put("times", timer ? 0 : 3));
         } catch (JSONException ignored) { }
         return a;
     }
@@ -63,7 +64,7 @@ public class AlarmStore {
             JSONObject o = s.optJSONObject(i);
             if (o == null) continue;
             String id = o.optString("id");
-            if (TEST_ID.equals(id) || (all != null && all.has(id))) out.put(o);
+            if (TEST_ID.equals(id) || Timer.ID.equals(id) || (all != null && all.has(id))) out.put(o);
         }
         prefs(c).edit().putString("snoozes", out.toString()).commit();
         schedule(c);

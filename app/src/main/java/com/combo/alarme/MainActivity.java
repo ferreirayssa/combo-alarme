@@ -80,6 +80,18 @@ public class MainActivity extends Activity {
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIF);
         }
         AlarmStore.schedule(this);
+        pendingTab = getIntent().getStringExtra("tab");
+    }
+
+    /** Aba pedida pela notificação (ex.: temporizador). A tela pega em takeTab() ao carregar. */
+    private String pendingTab;
+
+    @Override
+    protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        setIntent(i);
+        String t = i.getStringExtra("tab");
+        if (t != null && wv != null) wv.evaluateJavascript("window.openTab&&openTab(" + JSONObject.quote(t) + ")", null);
     }
 
     @Override
@@ -297,6 +309,23 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void test() {
             AlarmStore.addSnooze(MainActivity.this, AlarmStore.TEST_ID, System.currentTimeMillis() + 10_000L, 3);
+        }
+
+        @JavascriptInterface
+        public String takeTab() {
+            String t = pendingTab;
+            pendingTab = null;
+            return t == null ? "" : t;
+        }
+
+        @JavascriptInterface
+        public String timerGet() {
+            return Timer.get(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void timerSet(String json) {
+            Timer.set(MainActivity.this, json);
         }
 
         @JavascriptInterface

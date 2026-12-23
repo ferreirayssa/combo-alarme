@@ -96,6 +96,7 @@ public class AlarmService extends Service {
             JSONObject sz = alarm.optJSONObject("snooze");
             mins = sz == null ? 5 : sz.optInt("interval", 5);
             started = System.currentTimeMillis();
+            if (Timer.ID.equals(id)) Timer.clear(this, false); // acabou o tempo: some a contagem
             startForegroundNotif();
             startRinging();
             h.postDelayed(timeout, MAX_RING);
@@ -163,6 +164,11 @@ public class AlarmService extends Service {
         stopSelf();
     }
 
+    /** Título da tela e da notificação: o temporizador avisa que o tempo acabou. */
+    String title() {
+        return Timer.ID.equals(id) ? "Acabou o tempo!" : greeting();
+    }
+
     static String greeting() {
         int hr = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
         return hr < 12 ? "Combo Bom diaa!!" : hr < 18 ? "Combo Boa tardee!!" : "Combo Boa noitee!!";
@@ -194,7 +200,7 @@ public class AlarmService extends Service {
 
         Notification.Builder b = new Notification.Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.ic_stat)
-                .setContentTitle(greeting())
+                .setContentTitle(title())
                 .setContentText((label.isEmpty() ? "Alarme" : label) + " · " + time + (nm1.isEmpty() ? "" : " · " + nm1))
                 .setCategory(Notification.CATEGORY_ALARM)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)

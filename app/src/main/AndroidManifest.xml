@@ -158,6 +158,10 @@
             android:exported="false" />
 
         <receiver
+            android:name=".Timer$Cancel"
+            android:exported="false" />
+
+        <receiver
             android:name=".UpdateReceiver"
             android:exported="false" />
 

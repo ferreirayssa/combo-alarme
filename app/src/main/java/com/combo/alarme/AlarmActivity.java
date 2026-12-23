@@ -216,7 +216,7 @@ public class AlarmActivity extends Activity {
         JSONObject a = s.alarm;
         mins = s.mins;
         tLabel.setText(a.optString("label", ""));
-        tGreet.setText(AlarmService.greeting());
+        tGreet.setText(s.title());
         tName.setText(AlarmStore.name(this));
         int[] cols = bg(a.optString("bg", "roxo"));
         root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, cols));
