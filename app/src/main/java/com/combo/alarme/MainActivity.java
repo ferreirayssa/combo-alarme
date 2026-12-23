@@ -362,7 +362,6 @@ public class MainActivity extends Activity {
             NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
             AlarmManager am = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
             PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
-            try { o.put("overlay", Settings.canDrawOverlays(MainActivity.this)); } catch (Throwable ignored) { }
             try { o.put("notif", nm.areNotificationsEnabled()); } catch (Throwable ignored) { }
             try { o.put("full", Build.VERSION.SDK_INT < 34 || nm.canUseFullScreenIntent()); } catch (Throwable ignored) { }
             try { o.put("exact", Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()); } catch (Throwable ignored) { }
@@ -391,9 +390,6 @@ public class MainActivity extends Activity {
                         break;
                     case "exact":
                         open(new Intent("android.settings.REQUEST_SCHEDULE_EXACT_ALARM", pkg));
-                        break;
-                    case "overlay":
-                        open(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, pkg));
                         break;
                     case "battery":
                         open(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, pkg));
