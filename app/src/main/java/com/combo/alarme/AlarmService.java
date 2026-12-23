@@ -45,6 +45,8 @@ public class AlarmService extends Service {
     int left, mins;
     long started;
     private int nid = 1;
+    /** Notificação com tela cheia? Só com o celular bloqueado/apagado (ou no teste): com ela, a Samsung abre a tela mesmo com a pessoa usando o celular. */
+    private boolean fsi;
     private boolean screenRx;
 
     /** Usuário parou de mexer (tela apagou): troca a notificação pela tela cheia do alarme. */
@@ -55,6 +57,7 @@ public class AlarmService extends Service {
             // Uma notificação NOVA com tela cheia faz o Android abrir a tela com a tela apagada
             int old = nid;
             nid = nid == 1 ? 2 : 1;
+            fsi = true;
             startForegroundNotif();
             ((NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE)).cancel(old);
             openScreen();
@@ -97,6 +100,10 @@ public class AlarmService extends Service {
             mins = sz == null ? 5 : sz.optInt("interval", 5);
             started = System.currentTimeMillis();
             if (Timer.ID.equals(id)) Timer.clear(this, false); // acabou o tempo: some a contagem
+            // Mexendo no celular: só a notificação (Desligar / Adiar); tocar nela abre a tela.
+            // Tela apagada ou bloqueada: tela cheia. O teste sempre abre a tela, para dar para ver como fica.
+            boolean open = AlarmStore.TEST_ID.equals(id) || !inUse();
+            fsi = open;
             startForegroundNotif();
             startRinging();
             h.postDelayed(timeout, MAX_RING);
@@ -104,10 +111,7 @@ public class AlarmService extends Service {
                 registerReceiver(screenOff, new IntentFilter(Intent.ACTION_SCREEN_OFF));
                 screenRx = true;
             }
-            // Mexendo no celular: fica só a notificação (Desligar / Adiar); tocar nela abre a tela.
-            // Tela apagada ou bloqueada: abre a tela cheia do alarme.
-            // O teste sempre abre a tela, para dar para ver como fica.
-            if (AlarmStore.TEST_ID.equals(id) || !inUse()) openScreen();
+            if (open) openScreen();
             if (act != null) act.refresh();
         } else if (DISMISS.equals(a)) {
             dismiss();
@@ -206,10 +210,10 @@ public class AlarmService extends Service {
                 .setCategory(Notification.CATEGORY_ALARM)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .setOngoing(true)
-                .setFullScreenIntent(full, true)
                 .setContentIntent(full)
                 .addAction(new Notification.Action.Builder(
                         Icon.createWithResource(this, R.drawable.ic_stat), "Desligar", servicePI(DISMISS, 11)).build());
+        if (fsi) b.setFullScreenIntent(full, true);
         if (canSnooze()) {
             b.addAction(new Notification.Action.Builder(
                     Icon.createWithResource(this, R.drawable.ic_stat), "Adiar " + mins + " min", servicePI(SNOOZE, 12)).build());
